@@ -1,0 +1,126 @@
+/* Drops of Hope — Pure White Brand Identity Preloader */
+
+.doh-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #ffffff;
+  will-change: opacity, transform;
+  contain: layout style;
+}
+
+.doh-preloader__stage {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  height: min(62vh, 420px);
+  padding-inline: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Phase 01: Full-width minimalist crimson ECG heartbeat */
+.doh-preloader__ecg-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+  pointer-events: none;
+}
+
+.doh-preloader__ecg-svg {
+  width: min(92vw, 640px);
+  height: auto;
+  overflow: visible;
+}
+
+.doh-preloader__ecg-path {
+  fill: none;
+  stroke: #c8102e;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Phase 02 & 03: Centered Pure-White Vector Logo Stages */
+.doh-preloader__logo-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1.5rem;
+  will-change: transform, opacity;
+}
+
+.doh-logo-svg {
+  width: min(82vw, 390px);
+  height: auto;
+  max-height: 250px;
+  display: block;
+  overflow: visible;
+}
+
+.fcsc-logo-svg {
+  width: min(84vw, 420px);
+  height: auto;
+  max-height: 230px;
+  display: block;
+  overflow: visible;
+}
+
+/* Screen-reader & keyboard-only skip control (no visual clutter on #FFFFFF) */
+.doh-preloader__skip-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.doh-preloader__skip-sr:focus {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.55rem 1rem;
+  overflow: visible;
+  clip: auto;
+  border-radius: 9999px;
+  border: 1px solid #e7e1d8;
+  background-color: #ffffff;
+  color: #161313;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  outline: 2px solid #c8102e;
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .doh-logo-svg {
+    width: min(68vw, 430px);
+    max-height: 270px;
+  }
+
+  .fcsc-logo-svg {
+    width: min(70vw, 460px);
+    max-height: 250px;
+  }
+}
+

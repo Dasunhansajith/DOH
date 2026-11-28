@@ -1,0 +1,42 @@
+@theme {
+  /* Brand Palette */
+  --color-crimson: #C8102E;
+  --color-crimson-deep: #9B0B23;
+  --color-crimson-soft: #F9E6EA;
+  --color-crimson-tint: #FDF4F5;
+
+  /* Ivory & Neutrals */
+  --color-ivory: #FAFAF8;
+  --color-ivory-warm: #F3F0EA;
+  --color-surface: #FFFFFF;
+  --color-ink: #171717;
+  --color-ink-muted: #525252;
+  --color-ink-subtle: #737373;
+  --color-border: #E7E1D8;
+
+  /* Semantic Accents */
+  --color-success: #166534;
+  --color-warning: #B45309;
+
+  /* Typography */
+  --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii */
+  --radius-card: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-soft: 0 10px 30px -12px rgba(22, 19, 19, 0.08);
+  --shadow-crimson: 0 14px 34px -12px rgba(200, 16, 46, 0.28);
+}
+
+:root {
+  color-scheme: light;
+  --doh-crimson: #C8102E;
+  --doh-crimson-deep: #9B0B23;
+  --doh-ivory: #FAFAF8;
+  --doh-ink: #171717;
+  --doh-border: #E7E1D8;
+}
+
