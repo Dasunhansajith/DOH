@@ -14,23 +14,13 @@ const INTRO_ECG_PATH_D =
   'L 640 60';
 
 export function hasCompletedIntro(): boolean {
-  if (import.meta.env.DEV) {
-    return false;
-  }
-  try {
-    return typeof window !== 'undefined' && window.sessionStorage.getItem(INTRO_STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return false;
 }
 
 export function markIntroCompleted(): void {
-  if (import.meta.env.DEV) {
-    return;
-  }
   try {
     if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
+      window.sessionStorage.removeItem(INTRO_STORAGE_KEY);
     }
   } catch {
     // Ignore unavailable storage (e.g., restricted privacy mode)
