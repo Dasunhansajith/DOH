@@ -1,0 +1,11 @@
+package lk.doh.entity;
+
+public enum NotificationType {
+    REGISTRATION_CONFIRMATION,
+    APPOINTMENT_CONFIRMED,
+    TIME_SLOT_ASSIGNED,
+    TIME_SLOT_CHANGED,
+    EVENT_DETAILS_UPDATED,
+    DONATION_REMINDER
+}
+

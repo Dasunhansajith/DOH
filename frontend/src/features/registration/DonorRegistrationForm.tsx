@@ -1,6 +1,19 @@
 import { useMemo, useState } from 'react';
-import { Check, CheckCircle2, Lock, ShieldCheck, Sparkles } from 'lucide-react';
-import { Button } from '@/components/common/Button';
+import { Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  CalendarClock,
+  Check,
+  CheckCircle2,
+  Clock3,
+  Download,
+  Loader2,
+  Lock,
+  QrCode,
+  ShieldCheck,
+} from 'lucide-react';
+import { Button, buttonBaseClass, buttonSizes, buttonVariants } from '@/components/common/Button';
 import {
   PRIVACY_CONSENT_CONFIG,
   REGISTRATION_STATUS_CONFIG,
@@ -8,6 +21,11 @@ import {
 import { PersonalInformationFields } from '@/features/registration/PersonalInformationFields';
 import { RegistrationStatusNotice } from '@/features/registration/RegistrationStatusNotice';
 import { StudentInformationFields } from '@/features/registration/StudentInformationFields';
+import {
+  RegistrationSubmissionError,
+  submitDonorRegistration,
+  type DonorRegistrationApiResponse,
+} from '@/features/registration/registrationApi';
 import {
   INITIAL_REGISTRATION_VALUES,
   validateRegistrationField,
@@ -32,14 +50,58 @@ const FIELD_INPUT_IDS: Partial<Record<DonorRegistrationField, string>> = {
   consentAccepted: 'reg-consentAccepted',
 };
 
+function formatSlotWindow(startIso: string, endIso: string): string {
+  try {
+    const start = new Date(startIso);
+    const end = new Date(endIso);
+    const dateFormatter = new Intl.DateTimeFormat('en-LK', {
+      dateStyle: 'medium',
+      timeZone: 'Asia/Colombo',
+    });
+    const timeFormatter = new Intl.DateTimeFormat('en-LK', {
+      timeStyle: 'short',
+      timeZone: 'Asia/Colombo',
+    });
+    return `${dateFormatter.format(start)} · ${timeFormatter.format(start)} – ${timeFormatter.format(end)}`;
+  } catch {
+    return `${startIso} – ${endIso}`;
+  }
+}
+
+function formatConfirmedEventDate(
+  eventDate: string | null,
+  timeZone?: string | null,
+): string | null {
+  if (!eventDate) {
+    return null;
+  }
+  try {
+    const parsed = new Date(`${eventDate}T00:00:00Z`);
+    if (Number.isNaN(parsed.getTime())) {
+      return eventDate;
+    }
+    return new Intl.DateTimeFormat('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: timeZone || 'Asia/Colombo',
+    }).format(parsed);
+  } catch {
+    return eventDate;
+  }
+}
+
 /**
- * Step 08 Modern Bento Donor Registration Form (Frontend Preview & Validation Only).
- * Does not persist values to storage/cookies or transmit data to any backend API.
+ * Connected Modern Bento Donor Registration Form (`POST /api/registrations`).
+ * Preserves existing Bento UI, validation rules, and animations without any client persistence.
  */
 export function DonorRegistrationForm() {
   const [values, setValues] = useState<DonorRegistrationFormValues>(INITIAL_REGISTRATION_VALUES);
   const [errors, setErrors] = useState<DonorRegistrationErrors>({});
-  const [previewValidated, setPreviewValidated] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<DonorRegistrationApiResponse | null>(null);
 
   const stepProgress = useMemo(() => {
     const personalReady =
@@ -69,7 +131,7 @@ export function DonorRegistrationForm() {
     field: K,
     value: DonorRegistrationFormValues[K],
   ) => {
-    setPreviewValidated(false);
+    if (submissionError) setSubmissionError(null);
     const nextValues: DonorRegistrationFormValues = { ...values, [field]: value };
     setValues(nextValues);
 
@@ -87,6 +149,9 @@ export function DonorRegistrationForm() {
       setErrors((prev) => {
         const next = { ...prev };
         delete next.studentId;
+        delete next.faculty;
+        delete next.academicYear;
+        delete next.semester;
         return next;
       });
       return;
@@ -103,31 +168,293 @@ export function DonorRegistrationForm() {
     setErrors((prev) => ({ ...prev, [field]: fieldError }));
   };
 
-  const handleValidatePreview = () => {
+  const focusFirstErrorField = (formErrors: DonorRegistrationErrors) => {
+    const firstInvalidField = (Object.keys(formErrors) as DonorRegistrationField[])[0];
+    if (!firstInvalidField) return;
+    const targetId = FIELD_INPUT_IDS[firstInvalidField];
+    if (targetId) {
+      const el = document.getElementById(targetId);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
+    }
+  };
+
+  const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!REGISTRATION_STATUS_CONFIG.isOpen || isSubmitting) return;
+
+    setSubmissionError(null);
     const formErrors = validateRegistrationForm(values);
     setErrors(formErrors);
 
-    const firstInvalidField = (Object.keys(formErrors) as DonorRegistrationField[])[0];
-    if (firstInvalidField) {
-      setPreviewValidated(false);
-      const targetId = FIELD_INPUT_IDS[firstInvalidField];
-      if (targetId) {
-        const el = document.getElementById(targetId);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el?.focus({ preventScroll: true });
-      }
+    if (Object.keys(formErrors).length > 0) {
+      focusFirstErrorField(formErrors);
       return;
     }
 
-    setPreviewValidated(true);
-  };
-
-  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!REGISTRATION_STATUS_CONFIG.isOpen) {
-      handleValidatePreview();
+    setIsSubmitting(true);
+    try {
+      const result = await submitDonorRegistration(values);
+      setSubmittedResult(result);
+    } catch (error) {
+      if (error instanceof RegistrationSubmissionError) {
+        if (Object.keys(error.fieldErrors).length > 0) {
+          setErrors((prev) => ({ ...prev, ...error.fieldErrors }));
+          focusFirstErrorField(error.fieldErrors);
+        }
+        setSubmissionError(error.message);
+      } else {
+        setSubmissionError('An unexpected error occurred while submitting your registration.');
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
+  const handleResetSuccess = () => {
+    setValues(INITIAL_REGISTRATION_VALUES);
+    setErrors({});
+    setSubmissionError(null);
+    setSubmittedResult(null);
+  };
+
+  const handleDownloadQrTicket = () => {
+    if (!submittedResult?.qrCodeDataUrl.startsWith('data:image/png;base64,')) {
+      return;
+    }
+
+    const base64Data = submittedResult.qrCodeDataUrl.slice('data:image/png;base64,'.length);
+    const binaryString = window.atob(base64Data);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i += 1) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    const blob = new Blob([bytes], { type: 'image/png' });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = `drops-of-hope-2027-ticket-${submittedResult.ticketId.slice(0, 8)}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(objectUrl);
+  };
+
+  if (submittedResult) {
+    const isPendingSlot = submittedResult.registrationStatus === 'PENDING_SLOT';
+    const isConfirmed = submittedResult.registrationStatus === 'CONFIRMED';
+
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-3xl border border-[#171717]/8 bg-white p-7 shadow-[0_14px_40px_-24px_rgba(23,23,23,0.12)] sm:p-10"
+      >
+        <div className="flex flex-col items-start gap-6">
+          <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C8102E]/10 text-[#C8102E]">
+            <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+          </span>
+
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-bold tracking-[0.22em] text-[#C8102E] uppercase">
+              DROPS OF HOPE 2027 &middot; REGISTRATION RECORDED
+            </p>
+            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-[#171717] sm:text-3xl">
+              {isPendingSlot
+                ? 'Registration Received'
+                : isConfirmed
+                  ? 'Registration Confirmed'
+                  : 'Waitlist Recorded'}
+            </h2>
+            <p className="max-w-xl text-sm leading-relaxed text-[#4A4A4A] sm:text-base">
+              {isPendingSlot
+                ? 'Registration successful! Your donation time slot will be assigned and shared with you later.'
+                : submittedResult.confirmationMessage}
+            </p>
+          </div>
+
+          {/* Digital Donor QR Pass */}
+          <div className="w-full rounded-2xl border border-[#171717]/10 bg-[#FAF9F7] p-5 sm:p-6">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="mx-auto shrink-0 rounded-2xl border border-[#171717]/10 bg-white p-3 shadow-xs sm:mx-0">
+                <img
+                  src={submittedResult.qrCodeDataUrl}
+                  alt="Drops of Hope 2027 Donor QR Pass"
+                  width={176}
+                  height={176}
+                  className="h-44 w-44 object-contain"
+                />
+              </div>
+
+              <div className="flex flex-1 flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <QrCode className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
+                    <span className="text-[11px] font-bold tracking-[0.18em] text-[#C8102E] uppercase">
+                      OFFICIAL DONOR QR PASS
+                    </span>
+                  </div>
+                  <p className="text-sm font-semibold text-[#171717]">
+                    Save or download this QR ticket for event check-in.
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#666666]">
+                    Your pass holds only a secure verification link — no personal information is
+                    embedded inside the QR code.
+                  </p>
+                </div>
+
+                <div className="space-y-2 border-t border-[#171717]/8 pt-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold tracking-[0.16em] text-[#666666] uppercase">
+                      TICKET ID
+                    </span>
+                    <span className="font-mono font-semibold text-[#171717]">
+                      {submittedResult.ticketId}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold tracking-[0.16em] text-[#666666] uppercase">
+                      TICKET STATUS
+                    </span>
+                    <span className="rounded-full bg-[#171717]/6 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#171717]">
+                      {submittedResult.ticketStatus}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={handleDownloadQrTicket}
+                    className="w-full sm:w-auto"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Download QR Ticket
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full space-y-4 rounded-2xl border border-[#171717]/10 bg-[#FAF9F7] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717]/8 pb-3">
+              <span className="text-[11px] font-bold tracking-[0.18em] text-[#666666] uppercase">
+                REFERENCE ID
+              </span>
+              <span className="font-mono text-xs font-semibold text-[#171717]">
+                {submittedResult.registrationId}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-bold tracking-[0.18em] text-[#666666] uppercase">
+                STATUS
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C8102E]/10 px-3 py-1 text-xs font-bold tracking-wide text-[#C8102E]">
+                {submittedResult.registrationStatus}
+              </span>
+            </div>
+
+            {isConfirmed && submittedResult.assignedTimeSlot ? (
+              <div className="space-y-3 border-t border-[#171717]/8 pt-3.5">
+                <div className="flex items-start gap-3">
+                  <CalendarClock
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#C8102E]"
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-0.5">
+                    <p className="text-[11px] font-bold tracking-[0.18em] text-[#666666] uppercase">
+                      ASSIGNED TIME SLOT
+                    </p>
+                    <p className="font-display text-sm font-bold text-[#171717]">
+                      {submittedResult.assignedTimeSlot.slotLabel || 'Assigned Campaign Window'}
+                    </p>
+                    <p className="text-xs text-[#666666]">
+                      {formatSlotWindow(
+                        submittedResult.assignedTimeSlot.startTime,
+                        submittedResult.assignedTimeSlot.endTime,
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {submittedResult.eventDate || submittedResult.venue ? (
+                  <div className="rounded-xl border border-[#171717]/8 bg-[#FAF9F7] px-3.5 py-2.5 text-xs text-[#4A4A4A]">
+                    {submittedResult.eventDate ? (
+                      <p>
+                        <span className="font-bold text-[#171717]">Event Date:</span>{' '}
+                        {formatConfirmedEventDate(
+                          submittedResult.eventDate,
+                          submittedResult.eventTimeZone,
+                        )}
+                      </p>
+                    ) : null}
+                    {submittedResult.venue ? (
+                      <p className="mt-0.5">
+                        <span className="font-bold text-[#171717]">Venue:</span>{' '}
+                        {submittedResult.venue}
+                        {submittedResult.venueAddress &&
+                        submittedResult.venueAddress !== submittedResult.venue
+                          ? ` — ${submittedResult.venueAddress}`
+                          : ''}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : submittedResult.registrationStatus === 'WAITLISTED' ? (
+              <div className="flex items-start gap-3 border-t border-[#171717]/8 pt-3.5">
+                <Clock3
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
+                  aria-hidden="true"
+                />
+                <div className="space-y-0.5">
+                  <p className="text-[11px] font-bold tracking-[0.18em] text-[#666666] uppercase">
+                    WAITLIST STATUS
+                  </p>
+                  <p className="font-display text-sm font-bold text-[#B45309]">Waitlisted</p>
+                  <p className="text-xs text-[#666666]">
+                    All active appointment slots are currently full. You are recorded on the
+                    waitlist and will be notified if seats open.
+                  </p>
+                </div>
+              </div>
+            ) : isPendingSlot ? (
+              <div className="flex items-start gap-3 border-t border-[#171717]/8 pt-3.5">
+                <CalendarClock
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#666666]"
+                  aria-hidden="true"
+                />
+                <div className="space-y-0.5">
+                  <p className="text-[11px] font-bold tracking-[0.18em] text-[#666666] uppercase">
+                    DONATION TIME SLOT
+                  </p>
+                  <p className="text-xs text-[#4A4A4A]">
+                    Your donation time slot will be shared later.
+                  </p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="flex w-full flex-col gap-3 border-t border-[#171717]/8 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <Link
+              to="/"
+              className={cn(buttonBaseClass, buttonVariants.secondary, buttonSizes.md)}
+            >
+              Back to Home
+            </Link>
+            <Button type="button" variant="secondary" size="md" onClick={handleResetSuccess}>
+              Register Another Donor
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleFormSubmit} noValidate className="space-y-6">
@@ -185,7 +512,7 @@ export function DonorRegistrationForm() {
         </div>
       </div>
 
-      {/* Registration Availability Banner */}
+      {/* Registration Availability Banner (hidden when open) */}
       <RegistrationStatusNotice />
 
       {/* Section 01: Personal Information */}
@@ -204,7 +531,7 @@ export function DonorRegistrationForm() {
         onFieldBlur={handleFieldBlur}
       />
 
-      {/* Section 03: Privacy Notice Placeholder & Required Consent */}
+      {/* Section 03: Privacy Notice & Required Consent */}
       <div className="reg-form-section rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-[0_14px_40px_-24px_rgba(23,23,23,0.12)] sm:p-7">
         <div className="mb-4 flex items-center gap-2.5 border-b border-[#171717]/8 pb-4">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#C8102E]/10 font-display text-xs font-bold text-[#C8102E]">
@@ -242,7 +569,7 @@ export function DonorRegistrationForm() {
                 checked={values.consentAccepted}
                 onChange={(e) => {
                   const checked = e.target.checked;
-                  setPreviewValidated(false);
+                  if (submissionError) setSubmissionError(null);
                   const next = { ...values, consentAccepted: checked };
                   setValues(next);
                   setErrors((prev) => ({
@@ -276,57 +603,41 @@ export function DonorRegistrationForm() {
         </div>
       </div>
 
-      {/* Non-Persistent Preview Validation Result */}
-      {previewValidated ? (
+      {/* API Error Feedback */}
+      {submissionError ? (
         <div
-          role="status"
-          aria-live="polite"
-          className="flex items-start gap-3 rounded-2xl border border-[#C8102E]/20 bg-white px-5 py-4 text-xs text-[#171717] shadow-sm"
+          role="alert"
+          className="flex items-start gap-3 rounded-2xl border border-[#C8102E]/30 bg-white px-5 py-4 text-xs text-[#171717] shadow-sm"
         >
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C8102E]" aria-hidden="true" />
-          <p className="leading-relaxed">
-            <strong className="font-semibold">All fields pass format checks.</strong> No
-            information was saved or transmitted — official 2027 registration submissions remain
-            disabled until campaign opening confirmation.
-          </p>
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#C8102E]" aria-hidden="true" />
+          <p className="leading-relaxed font-medium">{submissionError}</p>
         </div>
       ) : null}
 
       {/* Form Actions Bar */}
       <div className="reg-form-section flex flex-col gap-3 rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-[0_14px_40px_-24px_rgba(23,23,23,0.12)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <Button
-          type="button"
-          variant="secondary"
-          size="md"
-          onClick={handleValidatePreview}
-          className="w-full sm:w-auto"
-        >
-          <Sparkles className="h-3.5 w-3.5 text-[#C8102E]" aria-hidden="true" />
-          <span>Preview Validation</span>
-        </Button>
+        <p className="text-xs leading-relaxed text-[#666666]">
+          Appointment time slots are assigned automatically by the campaign system.
+        </p>
 
-        <div className="flex flex-col items-stretch sm:items-end">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={!REGISTRATION_STATUS_CONFIG.isOpen}
-            aria-disabled={!REGISTRATION_STATUS_CONFIG.isOpen}
-            aria-describedby="reg-submit-status-hint"
-            className="w-full px-8 sm:w-auto"
-          >
-            {!REGISTRATION_STATUS_CONFIG.isOpen ? (
-              <Lock className="h-4 w-4" aria-hidden="true" />
-            ) : null}
-            <span>Submit Registration</span>
-          </Button>
-          <p
-            id="reg-submit-status-hint"
-            className="mt-1.5 text-center text-[11px] font-medium text-[#666666] sm:text-right"
-          >
-            Disabled until 2027 registration officially opens.
-          </p>
-        </div>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={!REGISTRATION_STATUS_CONFIG.isOpen || isSubmitting}
+          aria-busy={isSubmitting}
+          className="w-full shrink-0 px-8 sm:w-auto"
+        >
+          {!REGISTRATION_STATUS_CONFIG.isOpen ? (
+            <Lock className="h-4 w-4" aria-hidden="true" />
+          ) : isSubmitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : null}
+          <span>{isSubmitting ? 'Submitting...' : 'Submit Registration'}</span>
+          {REGISTRATION_STATUS_CONFIG.isOpen && !isSubmitting ? (
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          ) : null}
+        </Button>
       </div>
     </form>
   );

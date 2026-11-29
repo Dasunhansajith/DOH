@@ -1,0 +1,7 @@
+# Local development profile (active by default when running locally)
+# Persists registration_open = true in local doh_db so /register can be tested end-to-end.
+app:
+  registration:
+    default-open-on-init: true
+    sync-open-flag-on-startup: true
+

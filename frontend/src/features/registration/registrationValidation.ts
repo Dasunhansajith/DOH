@@ -50,14 +50,14 @@ const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
  * - Local 10 digits: 07XXXXXXXX, 011XXXXXXX, etc.
  * - International: +947XXXXXXXX or 947XXXXXXXX (with optional spaces/hyphens)
  */
-const SRI_LANKAN_PHONE_PATTERN = /^(?:0[1-9]\d{8}|(?:\+?94)[1-9]\d{8})$/;
+const SRI_LANKAN_PHONE_PATTERN = /^(?:0[1-9]\d{8}|(?:\+?94|0094)[1-9]\d{8})$/;
 
 const VALID_FACULTIES = new Set<string>(FACULTY_OPTIONS);
 const VALID_YEARS = new Set<string>(ACADEMIC_YEAR_OPTIONS);
 const VALID_SEMESTERS = new Set<string>(SEMESTER_OPTIONS);
 const VALID_BLOOD_GROUPS = new Set<string>(BLOOD_GROUP_OPTIONS);
 
-function isValidCalendarDate(isoDate: string): boolean {
+function isValidPastDate(isoDate: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
   const parsed = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return false;
@@ -75,7 +75,8 @@ function isValidCalendarDate(isoDate: string): boolean {
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const minUtc = Date.UTC(1900, 0, 1);
 
-  return parsed.getTime() >= minUtc && parsed.getTime() <= todayUtc;
+  // Strictly before today (matches backend @Past validation)
+  return parsed.getTime() >= minUtc && parsed.getTime() < todayUtc;
 }
 
 /**
@@ -114,7 +115,7 @@ export function validateRegistrationField(
     case 'dateOfBirth': {
       if (values.ageOrDobMode !== 'dob') return undefined;
       if (!values.dateOfBirth) return 'Please provide your date of birth.';
-      if (!isValidCalendarDate(values.dateOfBirth)) {
+      if (!isValidPastDate(values.dateOfBirth)) {
         return 'Please enter a valid past date of birth.';
       }
       return undefined;
@@ -140,8 +141,13 @@ export function validateRegistrationField(
     }
 
     case 'studentId': {
-      if (!values.isStudentRegistrant) return undefined;
       const trimmed = values.studentId.trim();
+      if (!values.isStudentRegistrant) {
+        if (trimmed && (trimmed.length < 4 || !/^[A-Za-z0-9/-]+$/.test(trimmed))) {
+          return 'Please enter a valid Student ID format.';
+        }
+        return undefined;
+      }
       if (!trimmed) return 'IT Number / Student ID is required for student registrants.';
       if (trimmed.length < 4 || !/^[A-Za-z0-9/-]+$/.test(trimmed)) {
         return 'Please enter a valid university Student ID (e.g. IT23123456).';
@@ -150,22 +156,31 @@ export function validateRegistrationField(
     }
 
     case 'faculty': {
-      if (!values.faculty || !VALID_FACULTIES.has(values.faculty)) {
-        return 'Please select your faculty.';
+      if (!values.faculty) {
+        return values.isStudentRegistrant ? 'Please select your faculty.' : undefined;
+      }
+      if (!VALID_FACULTIES.has(values.faculty)) {
+        return 'Please select a valid faculty.';
       }
       return undefined;
     }
 
     case 'academicYear': {
-      if (!values.academicYear || !VALID_YEARS.has(values.academicYear)) {
-        return 'Please select your academic year.';
+      if (!values.academicYear) {
+        return values.isStudentRegistrant ? 'Please select your academic year.' : undefined;
+      }
+      if (!VALID_YEARS.has(values.academicYear)) {
+        return 'Please select a valid academic year.';
       }
       return undefined;
     }
 
     case 'semester': {
-      if (!values.semester || !VALID_SEMESTERS.has(values.semester)) {
-        return 'Please select your current semester.';
+      if (!values.semester) {
+        return values.isStudentRegistrant ? 'Please select your current semester.' : undefined;
+      }
+      if (!VALID_SEMESTERS.has(values.semester)) {
+        return 'Please select a valid semester.';
       }
       return undefined;
     }

@@ -1,0 +1,141 @@
+server:
+  port: ${SERVER_PORT:8081}
+  servlet:
+    session:
+      timeout: ${ADMIN_SESSION_TIMEOUT:30m}
+      tracking-modes: cookie
+      cookie:
+        name: DOH_ADMIN_SESSION
+        http-only: true
+        same-site: ${ADMIN_SESSION_COOKIE_SAME_SITE:lax}
+        secure: ${ADMIN_SESSION_COOKIE_SECURE:false}
+  tomcat:
+    max-http-form-post-size: 64KB
+    max-swallow-size: 64KB
+
+spring:
+  application:
+    name: drops-of-hope-api
+  profiles:
+    default: local
+  servlet:
+    multipart:
+      enabled: false
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:doh_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  mail:
+    host: ${MAIL_HOST:smtp-relay.brevo.com}
+    port: ${MAIL_PORT:587}
+    username: ${BREVO_SMTP_LOGIN:}
+    password: ${BREVO_SMTP_KEY:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
+            required: ${MAIL_SMTP_STARTTLS_REQUIRED:true}
+          ssl:
+            enable: ${MAIL_SMTP_SSL:false}
+          connectiontimeout: 5000
+          timeout: 8000
+          writetimeout: 8000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  registration:
+    edition-year: ${CAMPAIGN_EDITION_YEAR:2027}
+    # Null by default: organizer approval governs any future minimum-age eligibility rule.
+    minimum-age-years: ${DONOR_MIN_AGE_YEARS:}
+    allow-waitlist-when-full: ${ALLOW_WAITLIST_WHEN_FULL:true}
+    # Production safe defaults (closed until an admin opens registration).
+    default-open-on-init: ${REGISTRATION_OPEN_BY_DEFAULT:false}
+    sync-open-flag-on-startup: false
+  ticket:
+    public-base-url: ${PUBLIC_FRONTEND_BASE_URL:http://localhost:5173}
+    qr-size-px: 280
+    token-byte-length: 32
+    verify-rate-limit-max-requests: ${TICKET_VERIFY_RATE_LIMIT_MAX:30}
+    verify-rate-limit-window-seconds: ${TICKET_VERIFY_RATE_LIMIT_WINDOW_SECONDS:60}
+    redeem-rate-limit-max-requests: ${TICKET_REDEEM_RATE_LIMIT_MAX:15}
+    redeem-rate-limit-window-seconds: ${TICKET_REDEEM_RATE_LIMIT_WINDOW_SECONDS:60}
+  notification:
+    provider: ${EMAIL_PROVIDER:smtp}
+    email-enabled: ${EMAIL_NOTIFICATIONS_ENABLED:true}
+    keep-pending-when-disabled: ${EMAIL_KEEP_PENDING_WHEN_DISABLED:false}
+    scheduler-enabled: ${EMAIL_SCHEDULER_ENABLED:true}
+    max-retries: ${EMAIL_MAX_RETRIES:3}
+    retry-base-delay-seconds: ${EMAIL_RETRY_BASE_DELAY_SECONDS:60}
+    retry-max-delay-seconds: ${EMAIL_RETRY_MAX_DELAY_SECONDS:3600}
+    retry-poll-interval-ms: ${EMAIL_RETRY_POLL_INTERVAL_MS:30000}
+    retry-initial-delay-ms: ${EMAIL_RETRY_INITIAL_DELAY_MS:30000}
+    retry-batch-size: ${EMAIL_RETRY_BATCH_SIZE:25}
+    redemption-link-ttl-seconds: ${QR_REDEMPTION_LINK_TTL_SECONDS:604800}
+    max-redemption-failed-attempts: ${QR_REDEMPTION_MAX_ATTEMPTS:5}
+    reminder-days-before-event: ${DONATION_REMINDER_DAYS_BEFORE:1}
+    sender:
+      from-address: ${MAIL_FROM_ADDRESS:}
+      from-name: ${MAIL_FROM_NAME:Drops of Hope 2027}
+      reply-to: ${MAIL_REPLY_TO:}
+    smtp:
+      host: ${MAIL_HOST:smtp-relay.brevo.com}
+      port: ${MAIL_PORT:587}
+      username: ${BREVO_SMTP_LOGIN:}
+      password: ${BREVO_SMTP_KEY:}
+      auth: ${MAIL_SMTP_AUTH:true}
+      starttls: ${MAIL_SMTP_STARTTLS:true}
+      starttls-required: ${MAIL_SMTP_STARTTLS_REQUIRED:true}
+      ssl: ${MAIL_SMTP_SSL:false}
+    support:
+      email: ${CAMPAIGN_SUPPORT_EMAIL:}
+      phone: ${CAMPAIGN_SUPPORT_PHONE:}
+    sms:
+      provider: ${SMS_PROVIDER:http}
+      enabled: ${SMS_ENABLED:false}
+      api-url: ${SMS_API_URL:}
+      api-key: ${SMS_API_KEY:}
+      sender-id: ${SMS_SENDER_ID:DROPSHOPE}
+      timeout-seconds: ${SMS_TIMEOUT_SECONDS:10}
+  admin:
+    login-rate-limit-max-requests: ${ADMIN_LOGIN_RATE_LIMIT_MAX:10}
+    login-rate-limit-window-seconds: ${ADMIN_LOGIN_RATE_LIMIT_WINDOW_SECONDS:60}
+    bootstrap:
+      email: ${ADMIN_BOOTSTRAP_EMAIL:}
+      password: ${ADMIN_BOOTSTRAP_PASSWORD:}
+      full-name: ${ADMIN_BOOTSTRAP_NAME:Campaign Administrator}
+  google-sheets:
+    enabled: ${GOOGLE_SHEETS_ENABLED:true}
+    spreadsheet-id: ${GOOGLE_SHEETS_SPREADSHEET_ID:}
+    worksheet-name: ${GOOGLE_SHEETS_WORKSHEET_NAME:Drops of Hope 2027 Donors}
+    service-account-json-path: ${GOOGLE_SERVICE_ACCOUNT_JSON:}
+    service-account-json-base64: ${GOOGLE_SERVICE_ACCOUNT_JSON_BASE64:}
+

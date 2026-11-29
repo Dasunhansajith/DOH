@@ -1,14 +1,23 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PageShell } from '@/components/layout/PageShell';
+import { AdminAuthProvider } from '@/features/admin/AdminAuthContext';
+import { ProtectedAdminRoute } from '@/features/admin/ProtectedAdminRoute';
+import { AdminDashboardPage } from '@/pages/AdminDashboardPage';
+import { AdminDonorsPage } from '@/pages/AdminDonorsPage';
+import { AdminLoginPage } from '@/pages/AdminLoginPage';
+import { AdminTimeSlotsPage } from '@/pages/AdminTimeSlotsPage';
 import { HomePage } from '@/pages/HomePage';
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { TicketRedeemPage } from '@/pages/TicketRedeemPage';
+import { TicketVerifyPage } from '@/pages/TicketVerifyPage';
 
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <PageShell>
+      <AdminAuthProvider>
+        <PageShell>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route
@@ -56,6 +65,8 @@ export function AppRouter() {
             }
           />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/ticket/verify" element={<TicketVerifyPage />} />
+          <Route path="/ticket/redeem" element={<TicketRedeemPage />} />
           <Route
             path="/pass"
             element={
@@ -67,20 +78,44 @@ export function AppRouter() {
               />
             }
           />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route
-            path="/admin"
+            path="/admin/dashboard"
             element={
-              <ModulePlaceholderPage
-                eyebrow="Future Module · Admin"
-                title="Campaign Admin Dashboard"
-                description="FCSC organizers will monitor slot allocations, donor check-ins, and campaign operations from this protected dashboard."
-                readinessNote="Dashboard layout, authentication, and backend endpoints are intentionally deferred until later implementation steps."
-              />
+              <ProtectedAdminRoute>
+                <AdminDashboardPage />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/donors"
+            element={
+              <ProtectedAdminRoute>
+                <AdminDonorsPage />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/slots"
+            element={
+              <ProtectedAdminRoute>
+                <AdminTimeSlotsPage />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route
+            path="/admin/*"
+            element={
+              <ProtectedAdminRoute>
+                <Navigate to="/admin/dashboard" replace />
+              </ProtectedAdminRoute>
             }
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-      </PageShell>
+        </PageShell>
+      </AdminAuthProvider>
     </BrowserRouter>
   );
 }

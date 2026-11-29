@@ -9,6 +9,9 @@ interface PageShellProps {
 
 export function PageShell({ children }: PageShellProps) {
   const { pathname, hash } = useLocation();
+  const isStandaloneTicketPass =
+    pathname === '/ticket/verify' || pathname === '/ticket/redeem';
+  const isAdminWorkspace = pathname.startsWith('/admin');
 
   // Ensure route transitions without a section hash land at top of the page
   useEffect(() => {
@@ -16,6 +19,26 @@ export function PageShell({ children }: PageShellProps) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [pathname, hash]);
+
+  if (isStandaloneTicketPass) {
+    return (
+      <div className="min-h-screen bg-[#061A14] text-[#FAF9F7]">
+        <main id="main-content" tabIndex={-1} className="focus:outline-none">
+          {children}
+        </main>
+      </div>
+    );
+  }
+
+  if (isAdminWorkspace) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F7] text-[#171717]">
+        <main id="main-content" tabIndex={-1} className="focus:outline-none">
+          {children}
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-ivory text-ink">

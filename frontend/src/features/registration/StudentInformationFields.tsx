@@ -90,7 +90,13 @@ export function StudentInformationFields({
         </FormFieldShell>
 
         {/* Faculty Dropdown */}
-        <FormFieldShell id="reg-faculty" label="Faculty" required error={errors.faculty}>
+        <FormFieldShell
+          id="reg-faculty"
+          label="Faculty"
+          required={values.isStudentRegistrant}
+          optionalTag={values.isStudentRegistrant ? undefined : 'Optional'}
+          error={errors.faculty}
+        >
           <RegistrationSelect
             id="reg-faculty"
             name="faculty"
@@ -100,8 +106,8 @@ export function StudentInformationFields({
             value={values.faculty}
             onChange={(e) => onFieldChange('faculty', e.target.value)}
             onBlur={() => onFieldBlur('faculty')}
-            required
-            aria-required="true"
+            required={values.isStudentRegistrant}
+            aria-required={values.isStudentRegistrant}
             hasError={Boolean(errors.faculty)}
             aria-invalid={Boolean(errors.faculty)}
             aria-describedby={errors.faculty ? 'reg-faculty-error' : undefined}
@@ -112,7 +118,8 @@ export function StudentInformationFields({
         <FormFieldShell
           id="reg-academicYear"
           label="Academic Year"
-          required
+          required={values.isStudentRegistrant}
+          optionalTag={values.isStudentRegistrant ? undefined : 'Optional'}
           error={errors.academicYear}
         >
           <RegistrationSelect
@@ -124,8 +131,8 @@ export function StudentInformationFields({
             value={values.academicYear}
             onChange={(e) => onFieldChange('academicYear', e.target.value)}
             onBlur={() => onFieldBlur('academicYear')}
-            required
-            aria-required="true"
+            required={values.isStudentRegistrant}
+            aria-required={values.isStudentRegistrant}
             hasError={Boolean(errors.academicYear)}
             aria-invalid={Boolean(errors.academicYear)}
             aria-describedby={errors.academicYear ? 'reg-academicYear-error' : undefined}
@@ -133,7 +140,13 @@ export function StudentInformationFields({
         </FormFieldShell>
 
         {/* Semester Dropdown */}
-        <FormFieldShell id="reg-semester" label="Semester" required error={errors.semester}>
+        <FormFieldShell
+          id="reg-semester"
+          label="Semester"
+          required={values.isStudentRegistrant}
+          optionalTag={values.isStudentRegistrant ? undefined : 'Optional'}
+          error={errors.semester}
+        >
           <RegistrationSelect
             id="reg-semester"
             name="semester"
@@ -143,8 +156,8 @@ export function StudentInformationFields({
             value={values.semester}
             onChange={(e) => onFieldChange('semester', e.target.value)}
             onBlur={() => onFieldBlur('semester')}
-            required
-            aria-required="true"
+            required={values.isStudentRegistrant}
+            aria-required={values.isStudentRegistrant}
             hasError={Boolean(errors.semester)}
             aria-invalid={Boolean(errors.semester)}
             aria-describedby={errors.semester ? 'reg-semester-error' : undefined}

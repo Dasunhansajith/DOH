@@ -1,0 +1,7 @@
+# Production profile (`SPRING_PROFILES_ACTIVE=prod`)
+# Registration stays closed in the database until explicitly opened by an authorized administrator.
+app:
+  registration:
+    default-open-on-init: false
+    sync-open-flag-on-startup: false
+

@@ -1,0 +1,11 @@
+package lk.doh.entity;
+
+public enum Faculty {
+    FACULTY_OF_COMPUTING,
+    FACULTY_OF_ENGINEERING,
+    FACULTY_OF_BUSINESS,
+    FACULTY_OF_HUMANITIES_AND_SCIENCES,
+    CAHM,
+    OTHER
+}
+

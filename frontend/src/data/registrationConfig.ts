@@ -4,12 +4,12 @@
  */
 
 export const REGISTRATION_STATUS_CONFIG = {
-  isOpen: false,
+  isOpen: import.meta.env.VITE_REGISTRATION_OPEN !== 'false',
   campaignYear: 2027,
-  statusPill: 'Preview Mode · Registration Not Yet Open',
+  statusPill: 'Registration Opening Pending Confirmation',
   heading: '2027 Donor Registration Opens Soon',
   description:
-    'The official Drops of Hope 2027 campaign date has not been confirmed yet. You may preview and validate your registration details below — final submissions remain disabled until official confirmation and backend activation.',
+    'The official Drops of Hope 2027 campaign date has not been confirmed yet. Submissions will open once confirmed by FCSC — SLIIT.',
 } as const;
 
 export const FACULTY_OPTIONS = [
@@ -37,11 +37,11 @@ export const BLOOD_GROUP_OPTIONS = [
 ] as const;
 
 export const PRIVACY_CONSENT_CONFIG = {
-  noticeTitle: 'Official Privacy Notice (Placeholder)',
+  noticeTitle: 'Campaign Data & Privacy Notice',
   noticeBody:
-    'Official FCSC — SLIIT donor data privacy terms will be published here once approved. No personal details entered on this preview form are saved to browser storage, cookies, or sent to any server.',
+    'Your submitted information is stored securely in the Drops of Hope campaign database solely for FCSC — SLIIT blood donation coordination and slot assignment. Full formal privacy terms will be published alongside the official 2027 event announcement.',
   consentLabel:
-    'I understand that my details are intended strictly for Drops of Hope 2027 campaign registration and FCSC coordination once registration opens, and that donor screening is conducted solely by qualified healthcare professionals.',
+    'I understand that my details will be used strictly for Drops of Hope 2027 campaign registration and FCSC coordination, and that medical donor screening is conducted solely by qualified healthcare professionals.',
   medicalDisclaimer:
     'Note: Age, blood group, and form details do not determine medical eligibility. Final health screening is conducted on-site by qualified medical staff.',
 } as const;

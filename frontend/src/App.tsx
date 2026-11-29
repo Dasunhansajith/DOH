@@ -10,8 +10,14 @@ import { IntroActiveProvider } from '@/hooks/useIntroState';
 import { AppRouter } from '@/routes/AppRouter';
 
 export function App() {
+  const skipIntroPreloader =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/ticket/verify' ||
+      window.location.pathname === '/ticket/redeem' ||
+      window.location.pathname.startsWith('/admin'));
+
   const [showPreloader, setShowPreloader] = useState(
-    () => !hasCompletedIntro() && !prefersReducedMotion(),
+    () => !skipIntroPreloader && !hasCompletedIntro() && !prefersReducedMotion(),
   );
   const appShellRef = useRef<HTMLDivElement>(null);
   const hadPreloaderRef = useRef(showPreloader);
