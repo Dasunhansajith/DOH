@@ -3,6 +3,7 @@ import { PageShell } from '@/components/layout/PageShell';
 import { HomePage } from '@/pages/HomePage';
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { RegisterPage } from '@/pages/RegisterPage';
 
 export function AppRouter() {
   return (
@@ -54,17 +55,7 @@ export function AppRouter() {
               />
             }
           />
-          <Route
-            path="/register"
-            element={
-              <ModulePlaceholderPage
-                eyebrow="Future Module · Registration & Slots"
-                title="Donor Registration & Time Slot Allocation"
-                description="Prospective donors will register here, receive automatic appointment time slot allocation, and trigger email and SMS confirmations."
-                readinessNote="Domain types (DonorRegistrationDraft, AppointmentSlot) are prepared in src/types/campaign.ts. Registration logic and notifications will be built in upcoming steps."
-              />
-            }
-          />
+          <Route path="/register" element={<RegisterPage />} />
           <Route
             path="/pass"
             element={
