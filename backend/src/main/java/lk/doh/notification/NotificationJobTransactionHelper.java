@@ -289,17 +289,7 @@ public class NotificationJobTransactionHelper {
         notificationJobRepository.saveAndFlush(job);
     }
 
-    private void markIneligibleSmsCancelled(NotificationJob job) {
-        job.setStatus(NotificationStatus.CANCELLED);
-        job.setDeliveryAttemptStartedAt(null);
-        job.setNextAttemptAt(null);
-        job.setProviderStatus("INELIGIBLE");
-        job.setLastError(
-            "Cancelled because donor registration is cancelled, missing consent, or unassigned."
-        );
-        notificationJobRepository.saveAndFlush(job);
-    }
-
+    
     private void markDeletedCancelled(NotificationJob job) {
         Instant now = Instant.now();
         job.setStatus(NotificationStatus.CANCELLED);
