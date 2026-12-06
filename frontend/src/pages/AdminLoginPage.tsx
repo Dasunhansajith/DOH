@@ -10,14 +10,14 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react';
-import { AdminApiError } from '@/features/admin/adminApi';
+import { AdminApiError, isLeadAdminRole } from '@/features/admin/adminApi';
 import { useAdminAuth } from '@/features/admin/AdminAuthContext';
 import { cn } from '@/utils/cn';
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
-  const { status, signIn } = useAdminAuth();
+  const { admin, status, signIn } = useAdminAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,9 +27,9 @@ export function AdminLoginPage() {
 
   useEffect(() => {
     if (status === 'authenticated') {
-      navigate('/admin/dashboard', { replace: true });
+      navigate(isLeadAdminRole(admin) ? '/admin/dashboard' : '/admin/scanner', { replace: true });
     }
-  }, [status, navigate]);
+  }, [status, admin, navigate]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,9 +42,11 @@ export function AdminLoginPage() {
     setErrorMessage(null);
     setIsSubmitting(true);
     try {
-      await signIn(trimmedEmail, password);
+      const profile = await signIn(trimmedEmail, password);
       setPassword('');
-      navigate('/admin/dashboard', { replace: true });
+      navigate(isLeadAdminRole(profile) ? '/admin/dashboard' : '/admin/scanner', {
+        replace: true,
+      });
     } catch (err) {
       if (err instanceof AdminApiError) {
         setErrorMessage(err.message);
@@ -222,4 +224,3 @@ export function AdminLoginPage() {
     </div>
   );
 }
-

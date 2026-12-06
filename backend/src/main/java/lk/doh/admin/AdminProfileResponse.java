@@ -11,6 +11,6 @@ public record AdminProfileResponse(
     String email,
     String fullName,
     String role,
+    String accessLevel,
     Instant lastLoginAt
 ) {}
-

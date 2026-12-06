@@ -10,6 +10,8 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { isLeadAdminRole } from '@/features/admin/adminApi';
+import { useAdminAuth } from '@/features/admin/AdminAuthContext';
 import { cn } from '@/utils/cn';
 
 interface AdminSidebarProps {
@@ -22,19 +24,23 @@ interface NavItem {
   to?: string;
   icon: typeof LayoutDashboard;
   comingSoon?: boolean;
+  leadAdminOnly?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Overview', to: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'Donor Management', to: '/admin/donors', icon: Users },
-  { label: 'Time Slots', to: '/admin/slots', icon: CalendarClock },
-  { label: 'QR Scanner', icon: QrCode, comingSoon: true },
-  { label: 'Check-in History', icon: History, comingSoon: true },
-  { label: 'Settings', icon: Settings, comingSoon: true },
+  { label: 'Overview', to: '/admin/dashboard', icon: LayoutDashboard, leadAdminOnly: true },
+  { label: 'Donor Management', to: '/admin/donors', icon: Users, leadAdminOnly: true },
+  { label: 'Time Slots', to: '/admin/slots', icon: CalendarClock, leadAdminOnly: true },
+  { label: 'QR Scanner', to: '/admin/scanner', icon: QrCode },
+  { label: 'Check-in History', to: '/admin/check-ins', icon: History },
+  { label: 'Settings', to: '/admin/settings', icon: Settings, leadAdminOnly: true },
 ];
 
 export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
   const { pathname } = useLocation();
+  const { admin } = useAdminAuth();
+  const leadAdmin = isLeadAdminRole(admin);
+  const visibleItems = NAV_ITEMS.filter((item) => !item.leadAdminOnly || leadAdmin);
   useEffect(() => {
     if (!mobileOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -79,7 +85,7 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
         </div>
 
         <nav aria-label="Admin navigation" className="mt-2 space-y-1.5">
-          {NAV_ITEMS.map((item) => {
+          {visibleItems.map((item) => {
             const Icon = item.icon;
             if (item.to) {
               const isActive = pathname === item.to;
@@ -129,7 +135,9 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
         <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 text-xs text-neutral-300">
           <p className="font-semibold text-white">FCSC &mdash; SLIIT Operations</p>
           <p className="mt-1 leading-relaxed text-neutral-400">
-            Mobile QR scanner and slot controls will activate in upcoming steps.
+            {leadAdmin
+              ? 'Campaign schedule, donor oversight, QR check-ins, and system controls.'
+              : 'Scanner station access: QR Ticket Scanner and Check-in History.'}
           </p>
         </div>
 
@@ -179,4 +187,3 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
     </>
   );
 }
-

@@ -7,6 +7,7 @@ import java.util.Locale;
 import lk.doh.entity.AdminUser;
 import lk.doh.repository.AdminUserRepository;
 import lk.doh.security.AdminPrincipal;
+import lk.doh.security.AdminRoleSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -99,8 +100,8 @@ public class AdminAuthService {
             admin.getEmail(),
             admin.getFullName(),
             admin.getRole(),
+            AdminRoleSupport.toAccessLevel(admin.getRole()),
             admin.getLastLoginAt()
         );
     }
 }
-

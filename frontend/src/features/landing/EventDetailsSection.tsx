@@ -6,6 +6,11 @@ import { ArrowRight } from 'lucide-react';
 import { buttonBaseClass, buttonSizes, buttonVariants } from '@/components/common/Button';
 import { Container } from '@/components/common/Container';
 import { CAMPAIGN_CONFIG } from '@/data/campaignConfig';
+import {
+  formatPublicEventDate,
+  formatPublicTimeWindow,
+} from '@/features/public/publicEventApi';
+import { usePublicEvent } from '@/features/public/PublicEventContext';
 import { useGsapContext } from '@/hooks/useGsapContext';
 import { useIsIntroActive } from '@/hooks/useIntroState';
 import { cn } from '@/utils/cn';
@@ -79,16 +84,6 @@ function useEventCountdown(targetIso: string | null): CountdownState {
   return state;
 }
 
-const EVENT_COLUMNS = [
-  { label: 'DATE', value: CAMPAIGN_CONFIG.eventDateLabel },
-  { label: 'TIME', value: CAMPAIGN_CONFIG.timeWindowLabel },
-  { label: 'VENUE', value: CAMPAIGN_CONFIG.venueLabel },
-] as const;
-
-/**
- * Step 06 Redesign — "THE PULSE OF HOPE"
- * Cinematic, heartbeat-inspired Event Details experience (#event-details).
- */
 export function EventDetailsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const ecgDrawPathRef = useRef<SVGPathElement>(null);
@@ -96,7 +91,32 @@ export function EventDetailsSection() {
   const ecgGlowAuraRef = useRef<SVGPathElement>(null);
 
   const isIntroActive = useIsIntroActive();
-  const countdown = useEventCountdown(CAMPAIGN_CONFIG.eventDateIso);
+  const { event: liveEvent } = usePublicEvent();
+
+  const effectiveTargetIso = liveEvent
+    ? liveEvent.countdownTargetIso
+    : CAMPAIGN_CONFIG.eventDateIso;
+  const countdown = useEventCountdown(effectiveTargetIso);
+
+  const dateDisplay = liveEvent
+    ? formatPublicEventDate(liveEvent.eventDate, liveEvent.timeZone)
+    : CAMPAIGN_CONFIG.eventDateLabel;
+  const timeDisplay = liveEvent
+    ? formatPublicTimeWindow(liveEvent.startTime, liveEvent.endTime)
+    : CAMPAIGN_CONFIG.timeWindowLabel;
+  const venueDisplay = liveEvent
+    ? liveEvent.venue?.trim() || 'To Be Announced'
+    : CAMPAIGN_CONFIG.venueLabel;
+  const venueAddressDisplay =
+    liveEvent?.venueAddress && liveEvent.venueAddress.trim() !== venueDisplay
+      ? liveEvent.venueAddress.trim()
+      : null;
+
+  const eventColumns = [
+    { label: 'DATE', value: dateDisplay, subValue: null },
+    { label: 'TIME', value: timeDisplay, subValue: null },
+    { label: 'VENUE', value: venueDisplay, subValue: venueAddressDisplay },
+  ] as const;
 
   useGsapContext(
     sectionRef,
@@ -355,7 +375,7 @@ export function EventDetailsSection() {
 
         {/* Three Minimal Editorial Event Information Columns */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 lg:gap-12">
-          {EVENT_COLUMNS.map((col) => (
+          {eventColumns.map((col) => (
             <div key={col.label} className="pulse-info-col border-t border-white/15 pt-4">
               <p className="text-[11px] font-bold tracking-[0.24em] text-[#B4B4B8] uppercase">
                 {col.label}
@@ -363,6 +383,9 @@ export function EventDetailsSection() {
               <p className="mt-1.5 font-display text-lg font-semibold tracking-tight text-white sm:text-xl lg:text-[1.35rem]">
                 {col.value}
               </p>
+              {col.subValue ? (
+                <p className="mt-1 text-xs leading-relaxed text-[#B4B4B8]">{col.subValue}</p>
+              ) : null}
             </div>
           ))}
         </div>

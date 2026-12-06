@@ -36,6 +36,16 @@ public interface TimeSlotRepository extends JpaRepository<TimeSlot, UUID> {
     @Query("SELECT ts FROM TimeSlot ts WHERE ts.id = :slotId")
     Optional<TimeSlot> findByIdForUpdate(@Param("slotId") UUID slotId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+        """
+        SELECT ts FROM TimeSlot ts
+        WHERE ts.id IN :slotIds
+        ORDER BY ts.startTime ASC, ts.endTime ASC, ts.id ASC
+        """
+    )
+    List<TimeSlot> findByIdInOrderByChronologyForUpdate(@Param("slotIds") List<UUID> slotIds);
+
     @Query("SELECT COALESCE(SUM(ts.maxCapacity), 0) FROM TimeSlot ts WHERE ts.event.id = :eventId AND ts.active = true")
     long sumActiveCapacityByEventId(@Param("eventId") UUID eventId);
 
@@ -99,4 +109,3 @@ public interface TimeSlotRepository extends JpaRepository<TimeSlot, UUID> {
         @Param("updatedAt") Instant updatedAt
     );
 }
-

@@ -16,7 +16,9 @@ public class GoogleSheetsProperties {
     private String spreadsheetId = "";
 
     @NotBlank
-    private String worksheetName = "Drops of Hope 2027 Donors";
+    private String worksheetName = "Donors";
+
+    private String serviceAccountJson = "";
 
     private String serviceAccountJsonPath = "";
 
@@ -48,6 +50,14 @@ public class GoogleSheetsProperties {
         this.worksheetName = worksheetName;
     }
 
+    public String getServiceAccountJson() {
+        return serviceAccountJson;
+    }
+
+    public void setServiceAccountJson(String serviceAccountJson) {
+        this.serviceAccountJson = serviceAccountJson;
+    }
+
     public String getServiceAccountJsonPath() {
         return serviceAccountJsonPath;
     }
@@ -72,4 +82,3 @@ public class GoogleSheetsProperties {
         this.applicationName = applicationName;
     }
 }
-

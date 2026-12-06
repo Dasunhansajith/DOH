@@ -75,8 +75,13 @@ public class CampaignNotificationLifecycleService {
                         "Donor registration not found for slot assignment."
                     )
             );
-        if (registration.getStatus() == RegistrationStatus.CANCELLED) {
-            throw new IllegalStateException("Cannot assign a time slot to a cancelled donor.");
+        if (
+            registration.isDeleted()
+                || registration.getStatus() == RegistrationStatus.CANCELLED
+        ) {
+            throw new IllegalStateException(
+                "Cannot assign a time slot to a cancelled or deleted donor."
+            );
         }
 
         TimeSlot previousSlot = registration.getTimeSlot();
@@ -121,6 +126,7 @@ public class CampaignNotificationLifecycleService {
 
         if (reloadedPreviousSlot == null) {
             notificationQueueService.queueTimeSlotAssigned(saved, assignedSlot, changeReference);
+            notificationQueueService.queueAppointmentSmsIfEligible(saved);
         } else {
             notificationQueueService.queueTimeSlotChanged(
                 saved,
@@ -171,7 +177,10 @@ public class CampaignNotificationLifecycleService {
             donorRegistrationRepository.findByEventIdOrderByCreatedAtDesc(savedEvent.getId());
         int queuedCount = 0;
         for (DonorRegistration donor : donors) {
-            if (donor.getStatus() == RegistrationStatus.CANCELLED) {
+            if (
+                donor.isDeleted()
+                    || donor.getStatus() == RegistrationStatus.CANCELLED
+            ) {
                 continue;
             }
             NotificationJob queued =
@@ -210,7 +219,8 @@ public class CampaignNotificationLifecycleService {
         int queued = 0;
         for (DonorRegistration donor : donors) {
             if (
-                donor.getStatus() == RegistrationStatus.CANCELLED
+                donor.isDeleted()
+                    || donor.getStatus() == RegistrationStatus.CANCELLED
                     || donor.getStatus() == RegistrationStatus.CHECKED_IN
             ) {
                 continue;

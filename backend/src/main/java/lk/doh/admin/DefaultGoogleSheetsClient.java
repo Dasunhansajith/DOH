@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
@@ -44,12 +45,9 @@ public class DefaultGoogleSheetsClient implements GoogleSheetsClient {
 
     @Override
     public boolean areCredentialsConfigured() {
-        String base64 = properties.getServiceAccountJsonBase64();
-        if (base64 != null && !base64.isBlank()) {
-            return true;
-        }
-        String path = properties.getServiceAccountJsonPath();
-        return path != null && !path.isBlank() && Files.isRegularFile(Path.of(path.trim()));
+        return isCandidateUsable(properties.getServiceAccountJson(), true)
+            || hasNonBlankBase64(properties.getServiceAccountJsonBase64())
+            || isCandidateUsable(properties.getServiceAccountJsonPath(), true);
     }
 
     @Override
@@ -153,44 +151,159 @@ public class DefaultGoogleSheetsClient implements GoogleSheetsClient {
             .build();
     }
 
-    private GoogleCredentials loadCredentials() throws IOException {
+    private GoogleCredentials loadCredentials() {
+        byte[] jsonBytes = resolveCredentialJsonBytes();
+        try {
+            return parseServiceAccountCredentials(jsonBytes);
+        } catch (IOException | RuntimeException primaryEx) {
+            // If .properties/.env loader converted escaped \n in private_key to literal newlines,
+            // retry once with literal line breaks normalized into JSON \n escapes.
+            String rawText = new String(jsonBytes, StandardCharsets.UTF_8);
+            if (rawText.contains("\n") || rawText.contains("\r")) {
+                String normalized = rawText.replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "\\n");
+                try {
+                    return parseServiceAccountCredentials(normalized.getBytes(StandardCharsets.UTF_8));
+                } catch (IOException | RuntimeException retryEx) {
+                    throw invalidCredentialsException(retryEx);
+                }
+            }
+            throw invalidCredentialsException(primaryEx);
+        }
+    }
+
+    private GoogleCredentials parseServiceAccountCredentials(byte[] jsonBytes) throws IOException {
+        try (InputStream stream = new ByteArrayInputStream(jsonBytes)) {
+            return GoogleCredentials
+                .fromStream(stream)
+                .createScoped(List.of(SheetsScopes.SPREADSHEETS));
+        }
+    }
+
+    private GoogleSheetsExportException invalidCredentialsException(Throwable cause) {
+        return new GoogleSheetsExportException(
+            HttpStatus.BAD_GATEWAY,
+            "GOOGLE_SHEETS_CREDENTIALS_INVALID",
+            "Google service account JSON credentials are invalid or could not be parsed.",
+            cause
+        );
+    }
+
+    private byte[] resolveCredentialJsonBytes() {
+        String inlineOrAny = properties.getServiceAccountJson();
+        if (inlineOrAny != null && !inlineOrAny.isBlank()) {
+            byte[] resolved = tryResolveFlexibleCredential(inlineOrAny);
+            if (resolved != null) {
+                return resolved;
+            }
+            throw new GoogleSheetsExportException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "GOOGLE_SHEETS_NOT_CONFIGURED",
+                "Configured GOOGLE_SERVICE_ACCOUNT_JSON value is not valid inline JSON, Base64 JSON, or an existing file."
+            );
+        }
+
         String base64 = properties.getServiceAccountJsonBase64();
         if (base64 != null && !base64.isBlank()) {
-            byte[] decoded = Base64.getDecoder().decode(base64.trim());
-            try (InputStream stream = new ByteArrayInputStream(decoded)) {
-                return GoogleCredentials
-                    .fromStream(stream)
-                    .createScoped(List.of(SheetsScopes.SPREADSHEETS));
+            try {
+                return Base64.getDecoder().decode(base64.trim());
+            } catch (IllegalArgumentException ex) {
+                throw new GoogleSheetsExportException(
+                    HttpStatus.BAD_GATEWAY,
+                    "GOOGLE_SHEETS_CREDENTIALS_INVALID",
+                    "Configured GOOGLE_SERVICE_ACCOUNT_JSON_BASE64 is not valid Base64 JSON.",
+                    ex
+                );
             }
         }
 
         String pathStr = properties.getServiceAccountJsonPath();
-        if (pathStr == null || pathStr.isBlank()) {
-            throw new GoogleSheetsExportException(
-                HttpStatus.SERVICE_UNAVAILABLE,
-                "GOOGLE_SHEETS_NOT_CONFIGURED",
-                "Google service account credentials are not configured."
-            );
-        }
-        Path keyPath = Path.of(pathStr.trim());
-        if (!Files.isRegularFile(keyPath)) {
+        if (pathStr != null && !pathStr.isBlank()) {
+            byte[] resolved = tryResolveFlexibleCredential(pathStr);
+            if (resolved != null) {
+                return resolved;
+            }
             throw new GoogleSheetsExportException(
                 HttpStatus.SERVICE_UNAVAILABLE,
                 "GOOGLE_SHEETS_NOT_CONFIGURED",
                 "Configured Google service account key file was not found."
             );
         }
-        try (InputStream stream = Files.newInputStream(keyPath)) {
-            return GoogleCredentials
-                .fromStream(stream)
-                .createScoped(List.of(SheetsScopes.SPREADSHEETS));
+
+        throw new GoogleSheetsExportException(
+            HttpStatus.SERVICE_UNAVAILABLE,
+            "GOOGLE_SHEETS_NOT_CONFIGURED",
+            "Google service account credentials are not configured."
+        );
+    }
+
+    private boolean isCandidateUsable(String rawCandidate, boolean allowFlexible) {
+        if (rawCandidate == null || rawCandidate.isBlank()) {
+            return false;
+        }
+        String unwrapped = unwrapOuterQuotesIfJson(rawCandidate.trim());
+        if (unwrapped.startsWith("{")) {
+            return true;
+        }
+        if (isExistingRegularFile(unwrapped)) {
+            return true;
+        }
+        return allowFlexible && tryDecodeBase64Json(unwrapped) != null;
+    }
+
+    private boolean hasNonBlankBase64(String base64) {
+        return base64 != null && !base64.isBlank();
+    }
+
+    private byte[] tryResolveFlexibleCredential(String rawCandidate) {
+        String unwrapped = unwrapOuterQuotesIfJson(rawCandidate.trim());
+        if (unwrapped.startsWith("{")) {
+            return unwrapped.getBytes(StandardCharsets.UTF_8);
+        }
+        if (isExistingRegularFile(unwrapped)) {
+            try {
+                return Files.readAllBytes(Path.of(unwrapped));
+            } catch (IOException ex) {
+                throw new GoogleSheetsExportException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "GOOGLE_SHEETS_NOT_CONFIGURED",
+                    "Unable to read configured Google service account key file.",
+                    ex
+                );
+            }
+        }
+        return tryDecodeBase64Json(unwrapped);
+    }
+
+    private String unwrapOuterQuotesIfJson(String trimmed) {
+        if (trimmed.length() >= 2) {
+            if (trimmed.startsWith("'{") && trimmed.endsWith("}'")) {
+                return trimmed.substring(1, trimmed.length() - 1).trim();
+            }
+            if (trimmed.startsWith("\"{") && trimmed.endsWith("}\"")) {
+                return trimmed.substring(1, trimmed.length() - 1).trim();
+            }
+        }
+        return trimmed;
+    }
+
+    private boolean isExistingRegularFile(String candidatePath) {
+        if (candidatePath.contains("{") || candidatePath.contains("\n") || candidatePath.contains("\r")) {
+            return false;
+        }
+        try {
+            return Files.isRegularFile(Path.of(candidatePath));
+        } catch (InvalidPathException ex) {
+            return false;
+        }
+    }
+
+    private byte[] tryDecodeBase64Json(String candidate) {
+        try {
+            byte[] decoded = Base64.getDecoder().decode(candidate);
+            String asText = new String(decoded, StandardCharsets.UTF_8).trim();
+            return asText.startsWith("{") ? decoded : null;
         } catch (IllegalArgumentException ex) {
-            throw new GoogleSheetsExportException(
-                HttpStatus.BAD_GATEWAY,
-                "GOOGLE_SHEETS_CREDENTIALS_INVALID",
-                "Google service account JSON credentials could not be parsed.",
-                ex
-            );
+            return null;
         }
     }
 
@@ -233,4 +346,3 @@ public class DefaultGoogleSheetsClient implements GoogleSheetsClient {
         );
     }
 }
-

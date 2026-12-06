@@ -12,6 +12,8 @@ export interface TicketVerificationApiResponse {
   eventName: string;
   eventDate: string | null;
   venue: string | null;
+  venueAddress?: string | null;
+  timeZone?: string | null;
   assignedTimeSlot: AssignedTimeSlotSummary | null;
   message: string;
 }
@@ -223,4 +225,3 @@ export async function redeemEmailQrTicket(
 
   return body as TicketRedemptionApiResponse;
 }
-

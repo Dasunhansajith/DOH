@@ -320,13 +320,14 @@ public class NotificationProperties {
 
     public static class Sms {
 
-        private String provider = "http";
+        private String provider = "notify_lk";
         private boolean enabled = false;
         private String apiUrl = "";
         private String apiKey = "";
         private String senderId = "DROPSHOPE";
         @Min(1)
         private int timeoutSeconds = 10;
+        private final NotifyLk notifyLk = new NotifyLk();
 
         public String getProvider() {
             return provider;
@@ -375,6 +376,49 @@ public class NotificationProperties {
         public void setTimeoutSeconds(int timeoutSeconds) {
             this.timeoutSeconds = timeoutSeconds;
         }
+
+        public NotifyLk getNotifyLk() {
+            return notifyLk;
+        }
+    }
+
+    public static class NotifyLk {
+
+        private String apiUrl = "https://app.notify.lk/api/v1/send";
+        private String userId = "";
+        private String apiKey = "";
+        private String senderId = "NotifyDEMO";
+
+        public String getApiUrl() {
+            return apiUrl;
+        }
+
+        public void setApiUrl(String apiUrl) {
+            this.apiUrl = apiUrl;
+        }
+
+        public String getUserId() {
+            return userId;
+        }
+
+        public void setUserId(String userId) {
+            this.userId = userId;
+        }
+
+        public String getApiKey() {
+            return apiKey;
+        }
+
+        public void setApiKey(String apiKey) {
+            this.apiKey = apiKey;
+        }
+
+        public String getSenderId() {
+            return senderId;
+        }
+
+        public void setSenderId(String senderId) {
+            this.senderId = senderId;
+        }
     }
 }
-

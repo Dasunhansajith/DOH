@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lk.doh.config.NotificationProperties;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
  * zero credential/phone logging.
  */
 @Component
+@ConditionalOnProperty(prefix = "app.notification.sms", name = "provider", havingValue = "http", matchIfMissing = true)
 public class ConfigurableHttpSmsProvider implements TransactionalSmsProvider {
 
     private final NotificationProperties notificationProperties;
@@ -39,6 +41,12 @@ public class ConfigurableHttpSmsProvider implements TransactionalSmsProvider {
     public String providerName() {
         String configured = notificationProperties.getSms().getProvider();
         return configured == null || configured.isBlank() ? "http" : configured.trim().toLowerCase();
+    }
+
+    @Override
+    public String activeSenderId() {
+        String configured = notificationProperties.getSms().getSenderId();
+        return isNotBlank(configured) ? configured.trim() : null;
     }
 
     @Override
@@ -167,4 +175,3 @@ public class ConfigurableHttpSmsProvider implements TransactionalSmsProvider {
         return value != null && !value.isBlank();
     }
 }
-

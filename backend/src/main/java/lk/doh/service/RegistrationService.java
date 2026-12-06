@@ -81,6 +81,14 @@ public class RegistrationService {
                 "Donor registration is currently closed for this campaign."
             );
         }
+        if (
+            event.getRegistrationDeadline() != null
+                && !Instant.now().isBefore(event.getRegistrationDeadline())
+        ) {
+            throw new RegistrationClosedException(
+                "The donor registration deadline has passed and submissions are currently closed."
+            );
+        }
 
         Integer minimumAgeYears = registrationProperties.getMinimumAgeYears();
         if (minimumAgeYears != null) {
@@ -171,6 +179,7 @@ public class RegistrationService {
 
         IssuedQrTicket issuedTicket = qrTicketIssuanceService.issueTicketForRegistration(saved);
         notificationQueueService.queueRegistrationConfirmation(saved);
+        notificationQueueService.queueAppointmentSmsIfEligible(saved);
 
         AssignedTimeSlotSummary slotSummary =
             allocatedSlot == null
@@ -234,4 +243,3 @@ public class RegistrationService {
         return null;
     }
 }
-

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -14,6 +14,7 @@ import {
   Menu,
   Search,
   Sheet,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { AdminSidebar } from '@/features/admin/AdminSidebar';
@@ -21,6 +22,7 @@ import {
   ChangeTimeSlotModal,
   type ChangeSlotDonorTarget,
 } from '@/features/admin/ChangeTimeSlotModal';
+import { DeleteDonorModal } from '@/features/admin/DeleteDonorModal';
 import { DonorDetailModal } from '@/features/admin/DonorDetailModal';
 import {
   AdminApiError,
@@ -29,8 +31,11 @@ import {
   fetchAdminDonorDetail,
   fetchAdminDonors,
   fetchGoogleSheetsStatus,
+  isLeadAdminRole,
+  type AdminDeleteDonorResult,
   type AdminDonorDetail,
   type AdminDonorFilterParams,
+  type AdminDonorListItem,
   type AdminDonorListPage,
   type GoogleSheetsStatus,
 } from '@/features/admin/adminApi';
@@ -86,6 +91,7 @@ export function AdminDonorsPage() {
 
   // Manual slot reassignment & single-donor notifications
   const [changeSlotTarget, setChangeSlotTarget] = useState<ChangeSlotDonorTarget | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminDonorListItem | null>(null);
   const [notifPreview, setNotifPreview] = useState<NotificationPreviewResponse | null>(null);
   const [notifDonorId, setNotifDonorId] = useState<string | null>(null);
   const [notifSending, setNotifSending] = useState(false);
@@ -94,6 +100,7 @@ export function AdminDonorsPage() {
   const [sheetsStatus, setSheetsStatus] = useState<GoogleSheetsStatus | null>(null);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [isExportingSheets, setIsExportingSheets] = useState(false);
+  const sheetsExportInFlightRef = useRef(false);
   const [exportFeedback, setExportFeedback] = useState<{
     kind: 'success' | 'error';
     message: string;
@@ -205,6 +212,10 @@ export function AdminDonorsPage() {
   };
 
   const handleGoogleSheetsExport = async () => {
+    if (!isLeadAdminRole(admin) || sheetsExportInFlightRef.current || isExportingSheets) {
+      return;
+    }
+    sheetsExportInFlightRef.current = true;
     setExportFeedback(null);
     setIsExportingSheets(true);
     try {
@@ -223,6 +234,7 @@ export function AdminDonorsPage() {
         message: err instanceof Error ? err.message : 'Google Sheets export failed.',
       });
     } finally {
+      sheetsExportInFlightRef.current = false;
       setIsExportingSheets(false);
     }
   };
@@ -239,6 +251,10 @@ export function AdminDonorsPage() {
 
   const items = donorPage?.items ?? [];
   const totalPages = donorPage?.totalPages ?? 0;
+  const canExportSheets = isLeadAdminRole(admin);
+  const sheetsFeatureDisabled = sheetsStatus?.enabled === false;
+  const sheetsButtonDisabled =
+    !canExportSheets || sheetsFeatureDisabled || isExportingSheets || isLoading;
 
   return (
     <div className="flex min-h-screen bg-[#FAF9F7] text-[#171717]">
@@ -323,14 +339,20 @@ export function AdminDonorsPage() {
                 <button
                   type="button"
                   onClick={handleGoogleSheetsExport}
-                  disabled={
-                    isExportingSheets ||
-                    isLoading ||
-                    !sheetsStatus?.configured
+                  disabled={sheetsButtonDisabled}
+                  aria-busy={isExportingSheets}
+                  title={
+                    !canExportSheets
+                      ? 'Lead Admin permission required for Google Sheets export.'
+                      : sheetsFeatureDisabled
+                        ? 'Google Sheets export is disabled by server configuration.'
+                        : sheetsStatus && !sheetsStatus.configured
+                          ? sheetsStatus.message
+                          : 'Sync matching donor records to Google Sheets'
                   }
                   className={cn(
                     'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-xs font-bold transition',
-                    !sheetsStatus?.configured
+                    !canExportSheets || sheetsFeatureDisabled
                       ? 'cursor-not-allowed border-[#171717]/12 bg-[#FAF9F7] text-[#666666]'
                       : 'border-[#0E4A3A] bg-[#0E4A3A] text-white hover:bg-[#0B3B2E] disabled:opacity-60',
                   )}
@@ -385,7 +407,7 @@ export function AdminDonorsPage() {
             <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 gap-3 md:grid-cols-12">
               <div className="md:col-span-4">
                 <label htmlFor="donor-search" className="sr-only">
-                  Search by donor name or registration reference
+                  Search by donor name, registration reference, or SLIIT student ID
                 </label>
                 <div className="relative">
                   <Search
@@ -397,7 +419,7 @@ export function AdminDonorsPage() {
                     type="text"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    placeholder="Name or reference (e.g. REG-A1B2...)"
+                    placeholder="Name, ref (REG-...), or SLIIT ID (e.g. IT23...)"
                     className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] py-2 pr-3 pl-10 text-sm text-[#171717] placeholder:text-[#888888] focus:border-[#C8102E] focus:bg-white focus:outline-none"
                   />
                 </div>
@@ -541,7 +563,7 @@ export function AdminDonorsPage() {
                         <th className="px-4 py-3.5">Slot</th>
                         <th className="px-4 py-3.5">QR Ticket</th>
                         <th className="px-4 py-3.5">Check-in</th>
-                        <th className="px-6 py-3.5 text-right">Details</th>
+                        <th className="px-6 py-3.5 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#171717]/8">
@@ -551,7 +573,12 @@ export function AdminDonorsPage() {
                             {item.registrationReference}
                           </td>
                           <td className="px-4 py-4 font-semibold text-[#171717]">
-                            {item.donorName}
+                            <div>{item.donorName}</div>
+                            {item.itNumber ? (
+                              <div className="mt-0.5 font-mono text-[11px] font-medium text-[#666666]">
+                                {item.itNumber}
+                              </div>
+                            ) : null}
                           </td>
                           <td className="px-4 py-4 text-xs text-[#666666]">
                             {formatTimestamp(item.registeredAt)}
@@ -576,14 +603,25 @@ export function AdminDonorsPage() {
                             {item.checkInStatus}
                           </td>
                           <td className="px-6 py-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => void handleOpenDetail(item.registrationId)}
-                              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#171717]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/40 hover:text-[#C8102E]"
-                            >
-                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                              View
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => void handleOpenDetail(item.registrationId)}
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#171717]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/40 hover:text-[#C8102E]"
+                              >
+                                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                View
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(item)}
+                                aria-label={`Delete ${item.donorName} (${item.registrationReference})`}
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#C8102E]/25 bg-[#C8102E]/8 px-3 py-1.5 text-xs font-bold text-[#C8102E] transition hover:border-[#C8102E] hover:bg-[#C8102E] hover:text-white"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Delete
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -599,17 +637,31 @@ export function AdminDonorsPage() {
                         <div>
                           <p className="font-semibold text-[#171717]">{item.donorName}</p>
                           <p className="font-mono text-xs text-[#666666]">
-                            {item.registrationReference} &middot; {item.qrTicketReference || 'No QR'}
+                            {item.registrationReference}
+                            {item.itNumber ? ` · ${item.itNumber}` : ''}
+                            {' · '}
+                            {item.qrTicketReference || 'No QR'}
                           </p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => void handleOpenDetail(item.registrationId)}
-                          className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[#171717]/15 px-3 text-xs font-bold text-[#171717]"
-                        >
-                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                          View
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void handleOpenDetail(item.registrationId)}
+                            className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[#171717]/15 px-3 text-xs font-bold text-[#171717]"
+                          >
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            aria-label={`Delete ${item.donorName} (${item.registrationReference})`}
+                            className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[#C8102E]/25 bg-[#C8102E]/8 px-3 text-xs font-bold text-[#C8102E] transition hover:border-[#C8102E] hover:bg-[#C8102E] hover:text-white"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Delete
+                          </button>
+                        </div>
                       </div>
                       <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-[#555555]">
                         <span className="rounded-full bg-[#FAF9F7] px-2.5 py-1">
@@ -720,6 +772,28 @@ export function AdminDonorsPage() {
         }}
       />
 
+      <DeleteDonorModal
+        donor={deleteTarget}
+        adminEmail={admin?.email ?? null}
+        onClose={() => setDeleteTarget(null)}
+        onUnauthorized={handleUnauthorized}
+        onDeleted={async (result: AdminDeleteDonorResult) => {
+          setExportFeedback({
+            kind: 'success',
+            message: result.message,
+          });
+          if (detailOpen && detailRecord?.registrationId === result.registrationId) {
+            setDetailOpen(false);
+            setDetailRecord(null);
+          }
+          if (items.length === 1 && pageIndex > 0) {
+            setPageIndex((p) => Math.max(0, p - 1));
+          } else {
+            await loadDonors();
+          }
+        }}
+      />
+
       <NotificationConfirmModal
         preview={notifPreview}
         sending={notifSending}
@@ -771,4 +845,3 @@ export function AdminDonorsPage() {
     </div>
   );
 }
-

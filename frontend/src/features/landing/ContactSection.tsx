@@ -2,9 +2,10 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, HandHeart, Mail } from 'lucide-react';
+import { ArrowRight, HandHeart, Mail, Phone } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { CAMPAIGN_CONFIG } from '@/data/campaignConfig';
+import { usePublicEvent } from '@/features/public/PublicEventContext';
 import { useGsapContext } from '@/hooks/useGsapContext';
 import { useIsIntroActive } from '@/hooks/useIntroState';
 
@@ -77,7 +78,11 @@ export function ContactSection() {
     [isIntroActive],
   );
 
-  const hasOfficialEmail = Boolean(CAMPAIGN_CONFIG.officialEmail);
+  const { event: liveEvent } = usePublicEvent();
+  const effectiveEmail = liveEvent?.publicContactEmail || CAMPAIGN_CONFIG.officialEmail;
+  const effectivePhone = liveEvent?.publicContactPhone || null;
+  const effectiveYear = liveEvent?.editionYear ?? CAMPAIGN_CONFIG.campaignYear;
+  const hasOfficialEmail = Boolean(effectiveEmail);
   const hasSocialLinks = CAMPAIGN_CONFIG.socialLinks.length > 0;
 
   return (
@@ -112,7 +117,7 @@ export function ContactSection() {
             />
 
             <p className="contact-heading-reveal mt-5 max-w-md text-sm leading-relaxed text-[#555555] sm:text-base">
-              Have a question about Drops of Hope {CAMPAIGN_CONFIG.campaignYear}? Want to
+              Have a question about Drops of Hope {effectiveYear}? Want to
               volunteer, collaborate, or support the campaign? We&apos;d love to hear from you.
             </p>
           </div>
@@ -124,7 +129,7 @@ export function ContactSection() {
               <div className="contact-row py-6 sm:py-7">
                 {hasOfficialEmail ? (
                   <a
-                    href={`mailto:${CAMPAIGN_CONFIG.officialEmail}`}
+                    href={`mailto:${effectiveEmail}`}
                     className="group flex items-center justify-between gap-4 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8102E]"
                   >
                     <div className="flex items-start gap-4 sm:gap-5">
@@ -136,7 +141,7 @@ export function ContactSection() {
                           EMAIL US
                         </p>
                         <p className="relative mt-1.5 inline-block font-display text-lg font-semibold text-[#171717] transition-colors group-hover:text-[#C8102E] sm:text-xl">
-                          <span>{CAMPAIGN_CONFIG.officialEmail}</span>
+                          <span>{effectiveEmail}</span>
                           <span
                             aria-hidden="true"
                             className="absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left scale-x-0 bg-[#C8102E] transition-transform duration-300 group-hover:scale-x-100"
@@ -170,6 +175,38 @@ export function ContactSection() {
                   </div>
                 )}
               </div>
+
+              {/* Row 1b: CALL SUPPORT (when published) */}
+              {effectivePhone ? (
+                <div className="contact-row py-6 sm:py-7">
+                  <a
+                    href={`tel:${effectivePhone.replace(/\s+/g, '')}`}
+                    className="group flex items-center justify-between gap-4 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8102E]"
+                  >
+                    <div className="flex items-start gap-4 sm:gap-5">
+                      <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#171717]/12 bg-white text-[#C8102E] transition-colors duration-200 group-hover:border-[#C8102E] group-hover:bg-[#C8102E] group-hover:text-white">
+                        <Phone className="h-4.5 w-4.5" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <p className="text-[11px] font-bold tracking-[0.22em] text-[#737373] uppercase">
+                          CAMPAIGN HOTLINE
+                        </p>
+                        <p className="relative mt-1.5 inline-block font-display text-lg font-semibold text-[#171717] transition-colors group-hover:text-[#C8102E] sm:text-xl">
+                          <span>{effectivePhone}</span>
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left scale-x-0 bg-[#C8102E] transition-transform duration-300 group-hover:scale-x-100"
+                          />
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className="h-5 w-5 shrink-0 text-[#737373] transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-[#C8102E]"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
+              ) : null}
 
               {/* Row 2: FOLLOW OUR JOURNEY */}
               <div className="contact-row py-6 sm:py-7">

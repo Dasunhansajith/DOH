@@ -23,6 +23,11 @@ public interface DonorRegistrationRepository extends JpaRepository<DonorRegistra
 
     List<DonorRegistration> findByEventIdOrderByCreatedAtDesc(UUID eventId);
 
+    List<DonorRegistration> findByEventIdAndStatusNotOrderByCreatedAtDesc(
+        UUID eventId,
+        RegistrationStatus excludedStatus
+    );
+
     List<DonorRegistration> findByEventIdAndStatusOrderByCreatedAtAscIdAsc(
         UUID eventId,
         RegistrationStatus status
@@ -38,10 +43,27 @@ public interface DonorRegistrationRepository extends JpaRepository<DonorRegistra
     List<DonorRegistration> findByTimeSlotIdOrderByCreatedAtAscIdAsc(UUID timeSlotId);
 
     @EntityGraph(attributePaths = {"timeSlot"})
+    List<DonorRegistration> findByTimeSlotIdAndStatusNotOrderByCreatedAtAscIdAsc(
+        UUID timeSlotId,
+        RegistrationStatus excludedStatus
+    );
+
+    @EntityGraph(attributePaths = {"timeSlot"})
     List<DonorRegistration> findByEventIdAndIdIn(UUID eventId, Collection<UUID> ids);
 
     @EntityGraph(attributePaths = {"timeSlot"})
-    Page<DonorRegistration> findByEventIdOrderByCreatedAtDesc(UUID eventId, Pageable pageable);
+    List<DonorRegistration> findByEventIdAndIdInAndStatusNot(
+        UUID eventId,
+        Collection<UUID> ids,
+        RegistrationStatus excludedStatus
+    );
+
+    @EntityGraph(attributePaths = {"timeSlot"})
+    Page<DonorRegistration> findByEventIdAndStatusNotOrderByCreatedAtDesc(
+        UUID eventId,
+        RegistrationStatus excludedStatus,
+        Pageable pageable
+    );
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT dr FROM DonorRegistration dr WHERE dr.id = :id")
@@ -52,5 +74,9 @@ public interface DonorRegistrationRepository extends JpaRepository<DonorRegistra
     long countByEventIdAndStatus(UUID eventId, RegistrationStatus status);
 
     long countByEventIdAndStatusNot(UUID eventId, RegistrationStatus status);
-}
 
+    long countByEventIdAndStatusNotIn(
+        UUID eventId,
+        Collection<RegistrationStatus> excludedStatuses
+    );
+}

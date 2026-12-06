@@ -1,11 +1,9 @@
 package lk.doh.security;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 import lk.doh.entity.AdminUser;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 /**
@@ -28,7 +26,7 @@ public class AdminPrincipal implements UserDetails {
         this.passwordHash = user.getPasswordHash();
         this.role = user.getRole();
         this.active = user.isActive();
-        this.authorities = List.of(new SimpleGrantedAuthority(user.getRole()));
+        this.authorities = AdminRoleSupport.resolveAuthorities(user.getRole());
     }
 
     public UUID getAdminId() {
@@ -83,4 +81,3 @@ public class AdminPrincipal implements UserDetails {
         return "AdminPrincipal[adminId=" + adminId + ", role=" + role + "]";
     }
 }
-

@@ -9,7 +9,8 @@ export type BackendRegistrationStatus =
   | 'PENDING_SLOT'
   | 'WAITLISTED'
   | 'CANCELLED'
-  | 'CHECKED_IN';
+  | 'CHECKED_IN'
+  | 'DELETED';
 
 export type BackendTicketStatus = 'ISSUED' | 'CHECKED_IN' | 'REVOKED' | 'EXPIRED';
 
@@ -233,4 +234,3 @@ export async function submitDonorRegistration(
 
   return parsedBody as DonorRegistrationApiResponse;
 }
-

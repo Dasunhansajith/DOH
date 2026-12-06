@@ -24,6 +24,7 @@ import lk.doh.entity.NotificationType;
 import lk.doh.entity.RegistrationStatus;
 import lk.doh.entity.TimeSlot;
 import lk.doh.exception.EventNotConfiguredException;
+import lk.doh.notification.NotificationQueueService;
 import lk.doh.repository.DonorRegistrationRepository;
 import lk.doh.repository.EventConfigRepository;
 import lk.doh.repository.NotificationJobRepository;
@@ -62,6 +63,7 @@ public class AdminTimeSlotService {
     private final TimeSlotRepository timeSlotRepository;
     private final DonorRegistrationRepository donorRegistrationRepository;
     private final NotificationJobRepository notificationJobRepository;
+    private final NotificationQueueService notificationQueueService;
     private final RegistrationProperties registrationProperties;
 
     public AdminTimeSlotService(
@@ -69,12 +71,14 @@ public class AdminTimeSlotService {
         TimeSlotRepository timeSlotRepository,
         DonorRegistrationRepository donorRegistrationRepository,
         NotificationJobRepository notificationJobRepository,
+        NotificationQueueService notificationQueueService,
         RegistrationProperties registrationProperties
     ) {
         this.eventConfigRepository = eventConfigRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.donorRegistrationRepository = donorRegistrationRepository;
         this.notificationJobRepository = notificationJobRepository;
+        this.notificationQueueService = notificationQueueService;
         this.registrationProperties = registrationProperties;
     }
 
@@ -100,7 +104,10 @@ public class AdminTimeSlotService {
             }
         }
 
-        long totalRegisteredDonors = donorRegistrationRepository.countByEventId(eventId);
+        long totalRegisteredDonors = donorRegistrationRepository.countByEventIdAndStatusNot(
+            eventId,
+            RegistrationStatus.DELETED
+        );
         long assignedDonors = donorRegistrationRepository.countByEventIdAndStatus(
             eventId,
             RegistrationStatus.CONFIRMED
@@ -272,6 +279,7 @@ public class AdminTimeSlotService {
                     .filter(
                         d ->
                             d.getStatus() != RegistrationStatus.CANCELLED
+                                && d.getStatus() != RegistrationStatus.DELETED
                                 && d.getTimeSlot() != null
                     )
                     .toList();
@@ -490,7 +498,7 @@ public class AdminTimeSlotService {
             );
 
         return donorRegistrationRepository
-            .findByTimeSlotIdOrderByCreatedAtAscIdAsc(slotId)
+            .findByTimeSlotIdAndStatusNotOrderByCreatedAtAscIdAsc(slotId, RegistrationStatus.DELETED)
             .stream()
             .map(
                 reg ->
@@ -665,6 +673,10 @@ public class AdminTimeSlotService {
         timeSlotRepository.saveAllAndFlush(lockedSlots);
         donorRegistrationRepository.saveAllAndFlush(queue);
 
+        for (DonorRegistration donor : queue) {
+            notificationQueueService.queueAppointmentSmsIfEligible(donor);
+        }
+
         String summary =
             String.format(
                 "Processed %d %s donor(s): %d assigned to earliest available slots, %d on waitlist. Notifications remain separate until you click Send Email or Send SMS.",
@@ -739,4 +751,3 @@ public class AdminTimeSlotService {
             );
     }
 }
-

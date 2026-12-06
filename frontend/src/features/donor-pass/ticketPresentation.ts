@@ -20,26 +20,36 @@ const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   WAITLISTED: 'Waitlisted',
   CANCELLED: 'Cancelled',
   CHECKED_IN: 'Checked In',
+  DELETED: 'Cancelled',
 };
 
-export function formatEventDate(eventDate: string | null): string {
+export function formatEventDate(
+  eventDate: string | null,
+  timeZone = 'Asia/Colombo',
+): string {
   if (!eventDate) {
     return 'To Be Announced';
   }
-  const parsed = new Date(`${eventDate}T00:00:00`);
+  const parsed = new Date(`${eventDate}T12:00:00Z`);
   if (Number.isNaN(parsed.getTime())) {
     return eventDate;
   }
-  return new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(parsed);
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      weekday: 'short',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: timeZone || 'Asia/Colombo',
+    }).format(parsed);
+  } catch {
+    return eventDate;
+  }
 }
 
 export function formatAssignedTimeSlot(
   slot: TicketVerificationApiResponse['assignedTimeSlot'],
+  timeZone = 'Asia/Colombo',
 ): { title: string; detail: string | null } {
   if (!slot) {
     return { title: 'Pending Assignment', detail: null };
@@ -47,16 +57,19 @@ export function formatAssignedTimeSlot(
 
   const start = new Date(slot.startTime);
   const end = new Date(slot.endTime);
+  const zone = timeZone || 'Asia/Colombo';
   const timeRange =
     Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())
       ? null
       : `${new Intl.DateTimeFormat('en-US', {
           hour: 'numeric',
           minute: '2-digit',
+          timeZone: zone,
         }).format(start)} – ${new Intl.DateTimeFormat('en-US', {
           hour: 'numeric',
           minute: '2-digit',
-        }).format(end)}`;
+          timeZone: zone,
+        }).format(end)} (IST)`;
 
   if (slot.slotLabel) {
     return {
@@ -76,9 +89,14 @@ export function buildTicketPresentation(
 ): TicketVisualPresentation {
   const registrationLabel =
     REGISTRATION_STATUS_LABELS[ticket.registrationStatus] ?? ticket.registrationStatus;
-  const eventDateDisplay = formatEventDate(ticket.eventDate);
-  const venueDisplay = ticket.venue?.trim() || 'To Be Announced';
-  const slotFormatted = formatAssignedTimeSlot(ticket.assignedTimeSlot);
+  const zone = ticket.timeZone || 'Asia/Colombo';
+  const eventDateDisplay = formatEventDate(ticket.eventDate, zone);
+  const venueDisplay = ticket.venue?.trim()
+    ? ticket.venueAddress && ticket.venueAddress.trim() !== ticket.venue.trim()
+      ? `${ticket.venue.trim()} — ${ticket.venueAddress.trim()}`
+      : ticket.venue.trim()
+    : 'To Be Announced';
+  const slotFormatted = formatAssignedTimeSlot(ticket.assignedTimeSlot, zone);
 
   if (ticket.ticketStatus === 'CANCELLED') {
     return {
@@ -155,4 +173,3 @@ export function buildTicketPresentation(
     slotDetailDisplay: slotFormatted.detail,
   };
 }
-

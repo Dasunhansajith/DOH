@@ -101,7 +101,7 @@ public class AdminDonorSlotReassignmentService {
         // 1. Lock donor registration first
         DonorRegistration donor = donorRegistrationRepository
             .findByIdForUpdate(registrationId)
-            .filter(found -> found.getEvent().getId().equals(event.getId()))
+            .filter(found -> found.getEvent().getId().equals(event.getId()) && !found.isDeleted())
             .orElseThrow(
                 () ->
                     new DonorNotFoundException(
@@ -163,18 +163,35 @@ public class AdminDonorSlotReassignmentService {
             );
         }
 
-        // 2. Lock source & destination slots in deterministic UUID order to prevent deadlocks
-        TimeSlot firstLocked;
-        TimeSlot secondLocked;
-        if (sourceSlotId.compareTo(destSlotId) < 0) {
-            firstLocked = lockSlot(sourceSlotId);
-            secondLocked = lockSlot(destSlotId);
-        } else {
-            secondLocked = lockSlot(destSlotId);
-            firstLocked = lockSlot(sourceSlotId);
-        }
-        TimeSlot lockedSource = firstLocked.getId().equals(sourceSlotId) ? firstLocked : secondLocked;
-        TimeSlot lockedDest = firstLocked.getId().equals(destSlotId) ? firstLocked : secondLocked;
+        // 2. Lock source & destination slots in chronological order matching RegistrationService
+        //    (startTime ASC, endTime ASC, id ASC) to prevent lock-order inversion deadlocks.
+        List<TimeSlot> lockedPair = timeSlotRepository.findByIdInOrderByChronologyForUpdate(
+            List.of(sourceSlotId, destSlotId)
+        );
+        TimeSlot lockedSource = lockedPair
+            .stream()
+            .filter(s -> s.getId().equals(sourceSlotId))
+            .findFirst()
+            .orElseThrow(
+                () ->
+                    new SlotOperationException(
+                        HttpStatus.NOT_FOUND,
+                        "SLOT_NOT_FOUND",
+                        "Source time slot was not found."
+                    )
+            );
+        TimeSlot lockedDest = lockedPair
+            .stream()
+            .filter(s -> s.getId().equals(destSlotId))
+            .findFirst()
+            .orElseThrow(
+                () ->
+                    new SlotOperationException(
+                        HttpStatus.NOT_FOUND,
+                        "SLOT_NOT_FOUND",
+                        "Requested destination time slot does not exist."
+                    )
+            );
 
         // 3. Validate destination belongs to same event, is active, and has capacity
         if (!lockedDest.getEvent().getId().equals(event.getId())) {
@@ -287,7 +304,7 @@ public class AdminDonorSlotReassignmentService {
         EventConfig event = requireActiveEvent();
         DonorRegistration reg = donorRegistrationRepository
             .findById(registrationId)
-            .filter(found -> found.getEvent().getId().equals(event.getId()))
+            .filter(found -> found.getEvent().getId().equals(event.getId()) && !found.isDeleted())
             .orElseThrow(
                 () ->
                     new DonorNotFoundException(
@@ -360,4 +377,3 @@ public class AdminDonorSlotReassignmentService {
         return trimmed.isEmpty() ? null : trimmed;
     }
 }
-

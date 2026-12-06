@@ -70,7 +70,7 @@ public class AdminAuthController {
     }
 
     @GetMapping("/me")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'LEAD_ADMIN', 'CHECK_IN_STAFF')")
     public ResponseEntity<AdminProfileResponse> currentAdmin(
         @AuthenticationPrincipal AdminPrincipal principal
     ) {
@@ -78,7 +78,7 @@ public class AdminAuthController {
     }
 
     @PostMapping("/logout")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'LEAD_ADMIN', 'CHECK_IN_STAFF')")
     public ResponseEntity<Map<String, Boolean>> logout(
         HttpServletRequest request,
         HttpServletResponse response,
@@ -108,4 +108,3 @@ public class AdminAuthController {
             .body(body);
     }
 }
-

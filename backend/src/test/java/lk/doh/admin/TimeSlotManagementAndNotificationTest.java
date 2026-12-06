@@ -718,6 +718,17 @@ class TimeSlotManagementAndNotificationTest {
         // Donor 3: WAITLISTED (excluded)
         registerPublicDonor(203);
 
+        // Let initial disabled registration-time auto-notifications settle before stubbing spies
+        Awaitility.await()
+            .atMost(5, TimeUnit.SECONDS)
+            .untilAsserted(() -> {
+                List<NotificationJob> initialJobs =
+                    notificationJobRepository.findByDonorRegistrationId(d1.registrationId());
+                assertThat(initialJobs).hasSize(2);
+                assertThat(initialJobs)
+                    .allSatisfy(j -> assertThat(j.getStatus()).isEqualTo(NotificationStatus.DELIVERY_DISABLED));
+            });
+
         // Configure provider spies to accept Email & SMS cleanly
         doReturn(true).when(emailProvider).isConfigured();
         doReturn("smtp-mock").when(emailProvider).getProviderName();

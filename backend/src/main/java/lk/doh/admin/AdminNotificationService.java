@@ -96,8 +96,20 @@ public class AdminNotificationService {
             emailFrom == null || emailFrom.isBlank() ? null : emailFrom.trim(),
             smsProvider.isConfigured(),
             smsProvider.providerName(),
-            smsProvider.isConfigured() ? notificationProperties.getSms().getSenderId() : null
+            resolveActiveSmsSenderId()
         );
+    }
+
+    private String resolveActiveSmsSenderId() {
+        if (!smsProvider.isConfigured()) {
+            return null;
+        }
+        String providerSenderId = smsProvider.activeSenderId();
+        if (providerSenderId != null && !providerSenderId.isBlank()) {
+            return providerSenderId.trim();
+        }
+        String fallback = notificationProperties.getSms().getSenderId();
+        return fallback == null || fallback.isBlank() ? null : fallback.trim();
     }
 
     @Transactional(readOnly = true)
@@ -310,7 +322,11 @@ public class AdminNotificationService {
     ) {
         List<DonorRegistration> candidates;
         if (donorIds != null && !donorIds.isEmpty()) {
-            candidates = donorRegistrationRepository.findByEventIdAndIdIn(event.getId(), donorIds);
+            candidates = donorRegistrationRepository.findByEventIdAndIdInAndStatusNot(
+                event.getId(),
+                donorIds,
+                RegistrationStatus.DELETED
+            );
         } else {
             candidates = donorRegistrationRepository.findByEventIdAndStatusAndTimeSlotIsNotNullOrderByCreatedAtAscIdAsc(
                 event.getId(),
@@ -323,6 +339,16 @@ public class AdminNotificationService {
         Map<String, Integer> counts = new LinkedHashMap<>();
 
         for (DonorRegistration donor : candidates) {
+            if (donor.isDeleted()) {
+                recordExclusion(
+                    donor,
+                    "DONOR_DELETED",
+                    "Donor registration has been deleted.",
+                    excluded,
+                    counts
+                );
+                continue;
+            }
             if (event.getScheduleStatus() != EventScheduleStatus.CONFIRMED) {
                 recordExclusion(
                     donor,

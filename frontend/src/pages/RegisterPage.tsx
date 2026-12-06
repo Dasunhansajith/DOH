@@ -4,6 +4,11 @@ import gsap from 'gsap';
 import { ArrowLeft, Calendar, ShieldAlert } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { DropsOfHopeLogoSvg } from '@/components/preloader/DropsOfHopeLogoSvg';
+import {
+  formatPublicEventDate,
+  formatPublicTimeWindow,
+} from '@/features/public/publicEventApi';
+import { usePublicEvent } from '@/features/public/PublicEventContext';
 import { DonorRegistrationForm } from '@/features/registration/DonorRegistrationForm';
 import { useGsapContext } from '@/hooks/useGsapContext';
 import { useIsIntroActive } from '@/hooks/useIntroState';
@@ -40,6 +45,22 @@ function DecorativeBloodDrops() {
 export function RegisterPage() {
   const pageRef = useRef<HTMLElement>(null);
   const isIntroActive = useIsIntroActive();
+  const { event: liveEvent } = usePublicEvent();
+
+  const hasPublishedSchedule = Boolean(
+    liveEvent?.eventDate || liveEvent?.venue || liveEvent?.startTime,
+  );
+  const scheduleDateLabel = liveEvent
+    ? formatPublicEventDate(liveEvent.eventDate, liveEvent.timeZone)
+    : 'To Be Announced';
+  const scheduleTimeLabel = liveEvent
+    ? formatPublicTimeWindow(liveEvent.startTime, liveEvent.endTime)
+    : 'To Be Announced';
+  const scheduleVenueLabel = liveEvent?.venue?.trim() || 'To Be Announced';
+  const scheduleAddressLabel =
+    liveEvent?.venueAddress && liveEvent.venueAddress.trim() !== scheduleVenueLabel
+      ? liveEvent.venueAddress.trim()
+      : null;
 
   useGsapContext(
     pageRef,
@@ -127,7 +148,7 @@ export function RegisterPage() {
 
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-[#C8102E] uppercase shadow-2xs border border-[#171717]/8">
             <span className="h-1.5 w-1.5 rounded-full bg-[#C8102E]" aria-hidden="true" />
-            Drops of Hope &middot; 2027
+            {liveEvent?.eventName || 'Drops of Hope 2027'}
           </span>
         </div>
 
@@ -177,11 +198,30 @@ export function RegisterPage() {
                     <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#C8102E]">
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
-                    <p className="leading-relaxed">
-                      <strong className="block font-semibold text-white">2027 Schedule</strong>
-                      Exact date, time slots, and SLIIT campus venue are pending official
-                      announcement.
-                    </p>
+                    <div className="leading-relaxed">
+                      <strong className="block font-semibold text-white">
+                        {liveEvent?.editionYear ?? 2027} Schedule
+                      </strong>
+                      {hasPublishedSchedule ? (
+                        <div className="mt-1 space-y-0.5 text-white/85">
+                          <p>
+                            <span className="text-white/60">Date:</span> {scheduleDateLabel}
+                          </p>
+                          <p>
+                            <span className="text-white/60">Hours:</span> {scheduleTimeLabel}
+                          </p>
+                          <p>
+                            <span className="text-white/60">Venue:</span> {scheduleVenueLabel}
+                            {scheduleAddressLabel ? ` (${scheduleAddressLabel})` : ''}
+                          </p>
+                        </div>
+                      ) : (
+                        <p>
+                          Exact date, time slots, and SLIIT campus venue are pending official
+                          announcement.
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex items-start gap-3 border-t border-white/10 pt-3.5">

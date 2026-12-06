@@ -124,7 +124,12 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(
                 auth ->
-                    auth.requestMatchers(HttpMethod.GET, "/api/health", "/actuator/health")
+                    auth.requestMatchers(
+                            HttpMethod.GET,
+                            "/api/health",
+                            "/actuator/health",
+                            "/api/public/event"
+                        )
                         .permitAll()
                         .requestMatchers(
                             HttpMethod.POST,
@@ -137,12 +142,17 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/admin/auth/login")
                         .permitAll()
+                        .requestMatchers(
+                            "/api/admin/auth/me",
+                            "/api/admin/auth/logout",
+                            "/api/admin/check-ins/**"
+                        )
+                        .hasAnyRole("ADMIN", "LEAD_ADMIN", "CHECK_IN_STAFF")
                         .requestMatchers("/api/admin/**")
-                        .hasRole("ADMIN")
+                        .hasAnyRole("ADMIN", "LEAD_ADMIN")
                         .anyRequest()
                         .authenticated()
             )
             .build();
     }
 }
-

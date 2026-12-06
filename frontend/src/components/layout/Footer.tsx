@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { DropsOfHopeLogoSvg } from '@/components/preloader/DropsOfHopeLogoSvg';
 import { CAMPAIGN_CONFIG } from '@/data/campaignConfig';
+import { usePublicEvent } from '@/features/public/PublicEventContext';
 import type { HomepageSectionId } from '@/hooks/useScrollSpy';
 import { getPreferredScrollBehavior, scrollToHomepageSection } from '@/utils/scrollToSection';
 
@@ -25,6 +26,10 @@ export function Footer() {
   const location = useLocation();
   const navigate = useNavigate();
   const isHomePage = location.pathname === '/';
+  const { event: liveEvent } = usePublicEvent();
+  const officialEmail = liveEvent?.publicContactEmail || CAMPAIGN_CONFIG.officialEmail;
+  const editionYear = liveEvent?.editionYear ?? CAMPAIGN_CONFIG.campaignYear;
+  const eventDisplayName = liveEvent?.eventName || `Drops of Hope ${editionYear}`;
 
   const handleSectionNavigation = (
     link: { to: string; sectionId?: HomepageSectionId },
@@ -156,12 +161,12 @@ export function Footer() {
                     </div>
                   ) : null}
 
-                  {CAMPAIGN_CONFIG.officialEmail ? (
+                  {officialEmail ? (
                     <a
-                      href={`mailto:${CAMPAIGN_CONFIG.officialEmail}`}
+                      href={`mailto:${officialEmail}`}
                       className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
                     >
-                      <span>{CAMPAIGN_CONFIG.officialEmail}</span>
+                      <span>{officialEmail}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-[#C8102E]" aria-hidden="true" />
                     </a>
                   ) : (
@@ -177,7 +182,7 @@ export function Footer() {
                       UPCOMING CAMPAIGN
                     </p>
                     <p className="mt-1 font-display text-sm font-semibold text-white">
-                      Drops of Hope {CAMPAIGN_CONFIG.campaignYear}
+                      {eventDisplayName}
                     </p>
                   </div>
                 </div>
@@ -188,7 +193,7 @@ export function Footer() {
           {/* Bottom Copyright Bar */}
           <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-[#8E8E96] sm:flex-row sm:items-center sm:justify-between">
             <p>
-              &copy; {CAMPAIGN_CONFIG.campaignYear} {CAMPAIGN_CONFIG.campaignName} &middot;{' '}
+              &copy; {editionYear} {CAMPAIGN_CONFIG.campaignName} &middot;{' '}
               {CAMPAIGN_CONFIG.organizerFullLabel}. All rights reserved.
             </p>
             <p className="text-[11px] tracking-[0.14em] text-[#71717A] uppercase">

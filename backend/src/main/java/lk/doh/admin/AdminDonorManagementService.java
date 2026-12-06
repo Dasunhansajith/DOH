@@ -110,7 +110,7 @@ public class AdminDonorManagementService {
         EventConfig event = requireActiveEvent();
         DonorRegistration reg = donorRegistrationRepository
             .findById(registrationId)
-            .filter(found -> found.getEvent().getId().equals(event.getId()))
+            .filter(found -> found.getEvent().getId().equals(event.getId()) && !found.isDeleted())
             .orElseThrow(
                 () ->
                     new DonorNotFoundException(
@@ -202,6 +202,7 @@ public class AdminDonorManagementService {
             reg.getId(),
             AdminDonorViewMapper.toRegistrationReference(reg.getId()),
             reg.getFullName(),
+            reg.getItNumber(),
             reg.getCreatedAt(),
             reg.getStatus(),
             AdminDonorViewMapper.resolveSlotAssignmentStatus(reg),
@@ -227,4 +228,3 @@ public class AdminDonorManagementService {
             );
     }
 }
-

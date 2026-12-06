@@ -60,6 +60,18 @@ public class EventConfig extends BaseAuditedEntity {
     @Column(name = "notes", length = 2000)
     private String notes;
 
+    @Column(name = "public_contact_email", length = 254)
+    private String publicContactEmail;
+
+    @Column(name = "public_contact_phone", length = 40)
+    private String publicContactPhone;
+
+    @Column(name = "registration_deadline")
+    private Instant registrationDeadline;
+
+    @Column(name = "registration_announcement", length = 1000)
+    private String registrationAnnouncement;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;
@@ -183,5 +195,40 @@ public class EventConfig extends BaseAuditedEntity {
     public void setScheduleConfirmedAt(Instant scheduleConfirmedAt) {
         this.scheduleConfirmedAt = scheduleConfirmedAt;
     }
-}
 
+    public String getPublicContactEmail() {
+        return publicContactEmail;
+    }
+
+    public void setPublicContactEmail(String publicContactEmail) {
+        this.publicContactEmail = publicContactEmail;
+    }
+
+    public String getPublicContactPhone() {
+        return publicContactPhone;
+    }
+
+    public void setPublicContactPhone(String publicContactPhone) {
+        this.publicContactPhone = publicContactPhone;
+    }
+
+    public Instant getRegistrationDeadline() {
+        return registrationDeadline;
+    }
+
+    public void setRegistrationDeadline(Instant registrationDeadline) {
+        this.registrationDeadline = registrationDeadline;
+    }
+
+    public String getRegistrationAnnouncement() {
+        return registrationAnnouncement;
+    }
+
+    public void setRegistrationAnnouncement(String registrationAnnouncement) {
+        this.registrationAnnouncement = registrationAnnouncement;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+}

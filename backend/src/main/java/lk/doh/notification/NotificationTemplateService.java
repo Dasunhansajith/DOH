@@ -482,6 +482,7 @@ public class NotificationTemplateService {
                 case PENDING_SLOT -> "Pending Assignment (will be shared later)";
                 case WAITLISTED -> "Waitlisted (pending availability)";
                 case CANCELLED -> "Cancelled";
+                case DELETED -> "Deleted";
                 default -> "Not Assigned";
             };
         }
@@ -511,6 +512,7 @@ public class NotificationTemplateService {
             case WAITLISTED -> "Waitlisted";
             case CANCELLED -> "Cancelled";
             case CHECKED_IN -> "Checked In";
+            case DELETED -> "Deleted";
         };
     }
 
@@ -528,4 +530,3 @@ public class NotificationTemplateService {
         return HtmlUtils.htmlEscape(raw == null ? "" : raw);
     }
 }
-

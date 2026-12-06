@@ -8,6 +8,7 @@ import lk.doh.entity.DonorRegistration;
 import lk.doh.entity.NotificationChannel;
 import lk.doh.entity.NotificationJob;
 import lk.doh.entity.NotificationStatus;
+import lk.doh.entity.RegistrationStatus;
 import lk.doh.repository.NotificationJobRepository;
 import lk.doh.repository.QrTicketRedemptionTokenRepository;
 import lk.doh.ticket.QrTicketRedemptionService;
@@ -73,6 +74,11 @@ public class NotificationJobTransactionHelper {
         if (job == null || job.getChannel() != NotificationChannel.EMAIL) {
             return null;
         }
+        DonorRegistration donor = job.getDonorRegistration();
+        if (donor.isDeleted()) {
+            markDeletedCancelled(job);
+            return null;
+        }
         if (isObsoleteAppointmentVersion(job)) {
             markObsoleteCancelled(job);
             return null;
@@ -120,6 +126,19 @@ public class NotificationJobTransactionHelper {
 
         NotificationJob job = notificationJobRepository.findDetailedById(jobId).orElse(null);
         if (job == null || job.getChannel() != NotificationChannel.SMS) {
+            return null;
+        }
+        DonorRegistration donor = job.getDonorRegistration();
+        if (donor.isDeleted()) {
+            markDeletedCancelled(job);
+            return null;
+        }
+        if (
+            donor.getStatus() == RegistrationStatus.CANCELLED
+                || !donor.isNotificationConsent()
+                || donor.getTimeSlot() == null
+        ) {
+            markIneligibleSmsCancelled(job);
             return null;
         }
         if (isObsoleteAppointmentVersion(job)) {
@@ -270,9 +289,43 @@ public class NotificationJobTransactionHelper {
         notificationJobRepository.saveAndFlush(job);
     }
 
+    private void markIneligibleSmsCancelled(NotificationJob job) {
+        job.setStatus(NotificationStatus.CANCELLED);
+        job.setDeliveryAttemptStartedAt(null);
+        job.setNextAttemptAt(null);
+        job.setProviderStatus("INELIGIBLE");
+        job.setLastError(
+            "Cancelled because donor registration is cancelled, missing consent, or unassigned."
+        );
+        notificationJobRepository.saveAndFlush(job);
+    }
+
+    private void markDeletedCancelled(NotificationJob job) {
+        Instant now = Instant.now();
+        job.setStatus(NotificationStatus.CANCELLED);
+        job.setDeliveryAttemptStartedAt(null);
+        job.setNextAttemptAt(null);
+        job.setProviderStatus("DONOR_DELETED");
+        job.setLastError("Cancelled because donor registration was deleted.");
+        if (job.getChannel() == NotificationChannel.EMAIL) {
+            redemptionTokenRepository.revokeUnredeemedByNotificationJobId(job.getId(), now);
+        }
+        notificationJobRepository.saveAndFlush(job);
+    }
+
+    private void markIneligibleSmsCancelled(NotificationJob job) {
+        job.setStatus(NotificationStatus.CANCELLED);
+        job.setDeliveryAttemptStartedAt(null);
+        job.setNextAttemptAt(null);
+        job.setProviderStatus("INELIGIBLE");
+        job.setLastError(
+            "Cancelled because donor registration is cancelled, missing consent, or unassigned."
+        );
+        notificationJobRepository.saveAndFlush(job);
+    }
+
     private String truncate(String value, int maxLen) {
         if (value == null) return null;
         return value.length() <= maxLen ? value : value.substring(0, maxLen);
     }
 }
-

@@ -96,6 +96,8 @@ public class TicketVerificationService {
             event.getEventName(),
             event.getEventDate(),
             event.getVenue(),
+            event.getVenueAddress(),
+            event.getTimeZone(),
             slotSummary,
             message
         );
@@ -105,6 +107,7 @@ public class TicketVerificationService {
         if (
             ticket.getStatus() == TicketStatus.REVOKED
                 || registration.getStatus() == RegistrationStatus.CANCELLED
+                || registration.isDeleted()
         ) {
             return VerifiedTicketStatus.CANCELLED;
         }
@@ -129,7 +132,9 @@ public class TicketVerificationService {
     ) {
         return switch (ticketStatus) {
             case CANCELLED ->
-                "This donor pass has been cancelled and is no longer valid for check-in.";
+                registrationStatus == RegistrationStatus.DELETED
+                    ? "This donor registration has been deleted and the pass is no longer valid for check-in."
+                    : "This donor pass has been cancelled and is no longer valid for check-in.";
             case EXPIRED ->
                 "This donor pass has expired and can no longer be used for check-in.";
             case CHECKED_IN ->
@@ -151,4 +156,3 @@ public class TicketVerificationService {
         return "DOH-" + compactId.substring(0, 8);
     }
 }
-

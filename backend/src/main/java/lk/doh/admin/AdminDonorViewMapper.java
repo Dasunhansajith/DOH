@@ -40,6 +40,9 @@ public final class AdminDonorViewMapper {
     }
 
     public static String resolveSlotAssignmentStatus(DonorRegistration reg) {
+        if (reg.getStatus() == RegistrationStatus.DELETED) {
+            return "DELETED";
+        }
         if (reg.getStatus() == RegistrationStatus.CANCELLED) {
             return "CANCELLED";
         }
@@ -53,6 +56,9 @@ public final class AdminDonorViewMapper {
     }
 
     public static String resolveCheckInStatus(DonorRegistration reg, QrTicket ticket) {
+        if (reg.getStatus() == RegistrationStatus.DELETED) {
+            return "DELETED";
+        }
         if (reg.getStatus() == RegistrationStatus.CANCELLED) {
             return "CANCELLED";
         }
@@ -96,6 +102,7 @@ public final class AdminDonorViewMapper {
                 case PENDING_SLOT -> "Pending Assignment";
                 case WAITLISTED -> "Waitlisted";
                 case CANCELLED -> "Cancelled";
+                case DELETED -> "Deleted";
                 default -> "Unassigned";
             };
         }

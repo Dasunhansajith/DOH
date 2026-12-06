@@ -17,6 +17,15 @@ public class AdminProperties {
     @Min(1)
     private int loginRateLimitWindowSeconds = 60;
 
+    @Min(1)
+    private int deleteMaxFailedAttempts = 5;
+
+    @Min(1)
+    private int deleteFailureWindowSeconds = 300;
+
+    @Min(1)
+    private int deleteLockoutSeconds = 300;
+
     private final Bootstrap bootstrap = new Bootstrap();
 
     public int getLoginRateLimitMaxRequests() {
@@ -33,6 +42,30 @@ public class AdminProperties {
 
     public void setLoginRateLimitWindowSeconds(int loginRateLimitWindowSeconds) {
         this.loginRateLimitWindowSeconds = loginRateLimitWindowSeconds;
+    }
+
+    public int getDeleteMaxFailedAttempts() {
+        return deleteMaxFailedAttempts;
+    }
+
+    public void setDeleteMaxFailedAttempts(int deleteMaxFailedAttempts) {
+        this.deleteMaxFailedAttempts = deleteMaxFailedAttempts;
+    }
+
+    public int getDeleteFailureWindowSeconds() {
+        return deleteFailureWindowSeconds;
+    }
+
+    public void setDeleteFailureWindowSeconds(int deleteFailureWindowSeconds) {
+        this.deleteFailureWindowSeconds = deleteFailureWindowSeconds;
+    }
+
+    public int getDeleteLockoutSeconds() {
+        return deleteLockoutSeconds;
+    }
+
+    public void setDeleteLockoutSeconds(int deleteLockoutSeconds) {
+        this.deleteLockoutSeconds = deleteLockoutSeconds;
     }
 
     public Bootstrap getBootstrap() {
@@ -70,4 +103,3 @@ public class AdminProperties {
         }
     }
 }
-

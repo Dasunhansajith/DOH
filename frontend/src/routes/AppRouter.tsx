@@ -2,9 +2,13 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PageShell } from '@/components/layout/PageShell';
 import { AdminAuthProvider } from '@/features/admin/AdminAuthContext';
 import { ProtectedAdminRoute } from '@/features/admin/ProtectedAdminRoute';
+import { PublicEventProvider } from '@/features/public/PublicEventContext';
+import { AdminCheckInHistoryPage } from '@/pages/AdminCheckInHistoryPage';
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage';
 import { AdminDonorsPage } from '@/pages/AdminDonorsPage';
 import { AdminLoginPage } from '@/pages/AdminLoginPage';
+import { AdminQrScannerPage } from '@/pages/AdminQrScannerPage';
+import { AdminSettingsPage } from '@/pages/AdminSettingsPage';
 import { AdminTimeSlotsPage } from '@/pages/AdminTimeSlotsPage';
 import { HomePage } from '@/pages/HomePage';
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
@@ -17,7 +21,8 @@ export function AppRouter() {
   return (
     <BrowserRouter>
       <AdminAuthProvider>
-        <PageShell>
+        <PublicEventProvider>
+          <PageShell>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route
@@ -82,7 +87,7 @@ export function AppRouter() {
           <Route
             path="/admin/dashboard"
             element={
-              <ProtectedAdminRoute>
+              <ProtectedAdminRoute requiredAccess="LEAD_ADMIN">
                 <AdminDashboardPage />
               </ProtectedAdminRoute>
             }
@@ -90,7 +95,7 @@ export function AppRouter() {
           <Route
             path="/admin/donors"
             element={
-              <ProtectedAdminRoute>
+              <ProtectedAdminRoute requiredAccess="LEAD_ADMIN">
                 <AdminDonorsPage />
               </ProtectedAdminRoute>
             }
@@ -98,23 +103,55 @@ export function AppRouter() {
           <Route
             path="/admin/slots"
             element={
-              <ProtectedAdminRoute>
+              <ProtectedAdminRoute requiredAccess="LEAD_ADMIN">
                 <AdminTimeSlotsPage />
               </ProtectedAdminRoute>
             }
           />
-          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route
+            path="/admin/scanner"
+            element={
+              <ProtectedAdminRoute>
+                <AdminQrScannerPage />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/check-ins"
+            element={
+              <ProtectedAdminRoute>
+                <AdminCheckInHistoryPage />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/settings"
+            element={
+              <ProtectedAdminRoute requiredAccess="LEAD_ADMIN">
+                <AdminSettingsPage />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedAdminRoute requiredAccess="LEAD_ADMIN">
+                <Navigate to="/admin/dashboard" replace />
+              </ProtectedAdminRoute>
+            }
+          />
           <Route
             path="/admin/*"
             element={
-              <ProtectedAdminRoute>
+              <ProtectedAdminRoute requiredAccess="LEAD_ADMIN">
                 <Navigate to="/admin/dashboard" replace />
               </ProtectedAdminRoute>
             }
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-        </PageShell>
+          </PageShell>
+        </PublicEventProvider>
       </AdminAuthProvider>
     </BrowserRouter>
   );

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/admin/dashboard")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'LEAD_ADMIN')")
 public class AdminDashboardController {
 
     private final AdminDashboardService dashboardService;
@@ -45,4 +45,3 @@ public class AdminDashboardController {
             .body(body);
     }
 }
-

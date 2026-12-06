@@ -21,6 +21,7 @@ public record AdminDonorListResponse(
         UUID registrationId,
         String registrationReference,
         String donorName,
+        String itNumber,
         Instant registeredAt,
         RegistrationStatus registrationStatus,
         String slotAssignmentStatus,
@@ -33,4 +34,3 @@ public record AdminDonorListResponse(
         Instant checkedInAt
     ) {}
 }
-

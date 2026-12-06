@@ -106,12 +106,18 @@ class DonorManagementAndExportIntegrationTest {
 
     private String originalSpreadsheetId;
     private boolean originalGoogleEnabled;
+    private String originalJson;
+    private String originalJsonPath;
+    private String originalJsonBase64;
 
     @BeforeEach
     void setup() {
         reset(googleSheetsClient);
         originalSpreadsheetId = googleSheetsProperties.getSpreadsheetId();
         originalGoogleEnabled = googleSheetsProperties.isEnabled();
+        originalJson = googleSheetsProperties.getServiceAccountJson();
+        originalJsonPath = googleSheetsProperties.getServiceAccountJsonPath();
+        originalJsonBase64 = googleSheetsProperties.getServiceAccountJsonBase64();
         rateLimitFilter.resetBuckets();
         cleanup();
     }
@@ -120,6 +126,9 @@ class DonorManagementAndExportIntegrationTest {
     void teardown() {
         googleSheetsProperties.setSpreadsheetId(originalSpreadsheetId);
         googleSheetsProperties.setEnabled(originalGoogleEnabled);
+        googleSheetsProperties.setServiceAccountJson(originalJson);
+        googleSheetsProperties.setServiceAccountJsonPath(originalJsonPath);
+        googleSheetsProperties.setServiceAccountJsonBase64(originalJsonBase64);
         rateLimitFilter.resetBuckets();
         cleanup();
     }
@@ -285,6 +294,28 @@ class DonorManagementAndExportIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.totalItems").value(1))
             .andExpect(jsonPath("$.items[0].registrationReference").value(reg1Ref));
+
+        // Search by student IT number prefix (e.g. "it") and full ID matches Donor 2
+        mockMvc
+            .perform(
+                get("/api/admin/donors")
+                    .param("search", "it")
+                    .session(admin.session())
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalItems").value(1))
+            .andExpect(jsonPath("$.items[0].registrationId").value(reg2.registrationId().toString()))
+            .andExpect(jsonPath("$.items[0].itNumber").value("IT23990011"));
+
+        mockMvc
+            .perform(
+                get("/api/admin/donors")
+                    .param("search", "IT23990011")
+                    .session(admin.session())
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalItems").value(1))
+            .andExpect(jsonPath("$.items[0].registrationId").value(reg2.registrationId().toString()));
 
         // Filter by slotStatus=ASSIGNED and checkInStatus=CHECKED_IN matches Donor 2
         mockMvc
@@ -485,5 +516,67 @@ class DonorManagementAndExportIntegrationTest {
             .andExpect(status().isTooManyRequests())
             .andExpect(jsonPath("$.code").value("GOOGLE_SHEETS_RATE_LIMITED"));
     }
-}
 
+    @Test
+    void supportsInlineServiceAccountJsonSpreadsheetUrlAndDefaultsToDonorsWorksheet()
+        throws Exception {
+        createEvent();
+        SessionContext admin = loginAsAdmin("ROLE_ADMIN");
+
+        // Raw JSON content in GOOGLE_SERVICE_ACCOUNT_JSON + full Google Sheets URL never throws HTTP 400 InvalidPathException
+        googleSheetsProperties.setEnabled(true);
+        googleSheetsProperties.setSpreadsheetId(
+            "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz123456/edit#gid=0"
+        );
+        googleSheetsProperties.setServiceAccountJson(
+            "'{\"type\":\"service_account\",\"project_id\":\"doh-2027\",\"private_key\":\"-----BEGIN PRIVATE KEY-----\\nINVALID\\n-----END PRIVATE KEY-----\\n\",\"client_email\":\"sa@doh.iam.gserviceaccount.com\"}'"
+        );
+
+        MvcResult statusRes = mockMvc
+            .perform(get("/api/admin/donors/export/google-sheets/status").session(admin.session()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.configured").value(true))
+            .andExpect(jsonPath("$.spreadsheetConfigured").value(true))
+            .andExpect(jsonPath("$.credentialsConfigured").value(true))
+            .andExpect(jsonPath("$.worksheetName").value("Donors"))
+            .andReturn();
+        assertThat(statusRes.getResponse().getContentAsString())
+            .doesNotContain("BEGIN PRIVATE KEY")
+            .doesNotContain("service_account");
+
+        // Malformed/fake JSON key fails safely with 502 GOOGLE_SHEETS_CREDENTIALS_INVALID (never 400 InvalidPathException or secret leak)
+        MvcResult exportErrRes = mockMvc
+            .perform(
+                post("/api/admin/donors/export/google-sheets")
+                    .session(admin.session())
+                    .cookie(admin.xsrfCookie())
+                    .header("X-XSRF-TOKEN", admin.csrfToken())
+            )
+            .andExpect(status().isBadGateway())
+            .andExpect(jsonPath("$.code").value("GOOGLE_SHEETS_CREDENTIALS_INVALID"))
+            .andReturn();
+        assertThat(exportErrRes.getResponse().getContentAsString())
+            .doesNotContain("private_key")
+            .doesNotContain("BEGIN PRIVATE KEY")
+            .doesNotContain("service_account");
+
+        // Separate missing file path reports configured=false cleanly via HTTP 200 /status and HTTP 503 on POST
+        googleSheetsProperties.setServiceAccountJson("");
+        googleSheetsProperties.setServiceAccountJsonPath("nonexistent/google-key.json");
+        mockMvc
+            .perform(get("/api/admin/donors/export/google-sheets/status").session(admin.session()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.configured").value(false))
+            .andExpect(jsonPath("$.credentialsConfigured").value(false));
+
+        mockMvc
+            .perform(
+                post("/api/admin/donors/export/google-sheets")
+                    .session(admin.session())
+                    .cookie(admin.xsrfCookie())
+                    .header("X-XSRF-TOKEN", admin.csrfToken())
+            )
+            .andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.code").value("GOOGLE_SHEETS_NOT_CONFIGURED"));
+    }
+}

@@ -3,6 +3,7 @@ package lk.doh.admin;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+import lk.doh.admin.AdminDonorDetailResponse;
 import lk.doh.admin.AdminDonorDetailResponse.SlotAuditEntry;
 import lk.doh.entity.RegistrationStatus;
 import org.springframework.http.CacheControl;
@@ -11,6 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/admin/donors")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'LEAD_ADMIN')")
 public class AdminDonorManagementController {
 
     private static final MediaType XLSX_MEDIA_TYPE = MediaType.parseMediaType(
@@ -35,17 +37,20 @@ public class AdminDonorManagementController {
 
     private final AdminDonorManagementService donorManagementService;
     private final AdminDonorSlotReassignmentService slotReassignmentService;
+    private final AdminDonorDeletionService donorDeletionService;
     private final DonorExcelExportService excelExportService;
     private final GoogleSheetsExportService googleSheetsExportService;
 
     public AdminDonorManagementController(
         AdminDonorManagementService donorManagementService,
         AdminDonorSlotReassignmentService slotReassignmentService,
+        AdminDonorDeletionService donorDeletionService,
         DonorExcelExportService excelExportService,
         GoogleSheetsExportService googleSheetsExportService
     ) {
         this.donorManagementService = donorManagementService;
         this.slotReassignmentService = slotReassignmentService;
+        this.donorDeletionService = donorDeletionService;
         this.excelExportService = excelExportService;
         this.googleSheetsExportService = googleSheetsExportService;
     }
@@ -88,6 +93,14 @@ public class AdminDonorManagementController {
         @PathVariable UUID registrationId
     ) {
         return noStoreOk(slotReassignmentService.getAuditHistoryForDonor(registrationId));
+    }
+
+    @DeleteMapping("/{registrationId}")
+    public ResponseEntity<AdminDeleteDonorResponse> deleteDonorRegistration(
+        @PathVariable UUID registrationId,
+        @Valid @RequestBody AdminDeleteDonorRequest request
+    ) {
+        return noStoreOk(donorDeletionService.deleteDonorRegistration(registrationId, request));
     }
 
     @GetMapping("/export/excel")
@@ -151,4 +164,3 @@ public class AdminDonorManagementController {
             .body(body);
     }
 }
-

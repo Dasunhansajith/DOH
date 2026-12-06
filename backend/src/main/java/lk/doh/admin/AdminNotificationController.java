@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/admin/notifications")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'LEAD_ADMIN')")
 public class AdminNotificationController {
 
     private final AdminNotificationService notificationService;
@@ -72,4 +72,3 @@ public class AdminNotificationController {
             .body(body);
     }
 }
-

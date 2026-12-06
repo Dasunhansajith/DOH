@@ -60,6 +60,22 @@ public interface QrTicketRedemptionTokenRepository
     @Query(
         """
         UPDATE QrTicketRedemptionToken rt
+        SET rt.revoked = true,
+            rt.updatedAt = :now
+        WHERE rt.qrTicket.id = :ticketId
+          AND rt.redeemedAt IS NULL
+          AND rt.revoked = false
+        """
+    )
+    int revokeAllUnredeemedByTicketId(
+        @Param("ticketId") UUID ticketId,
+        @Param("now") Instant now
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+        """
+        UPDATE QrTicketRedemptionToken rt
         SET rt.redeemedAt = :now,
             rt.qrTokenHash = :qrTokenHash,
             rt.updatedAt = :now
@@ -93,4 +109,3 @@ public interface QrTicketRedemptionTokenRepository
         @Param("now") Instant now
     );
 }
-

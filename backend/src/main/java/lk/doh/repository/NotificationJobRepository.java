@@ -30,6 +30,13 @@ public interface NotificationJobRepository extends JpaRepository<NotificationJob
         Collection<NotificationStatus> statuses
     );
 
+    boolean existsByDonorRegistrationIdAndChannelAndNotificationTypeAndStatusIn(
+        UUID donorRegistrationId,
+        NotificationChannel channel,
+        NotificationType notificationType,
+        Collection<NotificationStatus> statuses
+    );
+
     @Query(
         value =
             """
@@ -83,6 +90,7 @@ public interface NotificationJobRepository extends JpaRepository<NotificationJob
         WHERE nj.status IN :statuses
           AND nj.retryCount < nj.maxRetries
           AND (nj.nextAttemptAt IS NULL OR nj.nextAttemptAt <= :now)
+          AND nj.donorRegistration.status <> lk.doh.entity.RegistrationStatus.DELETED
         ORDER BY nj.createdAt ASC
         """
     )
@@ -170,11 +178,34 @@ public interface NotificationJobRepository extends JpaRepository<NotificationJob
         @Param("now") Instant now
     );
 
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+        """
+        UPDATE NotificationJob nj
+        SET nj.status = lk.doh.entity.NotificationStatus.CANCELLED,
+            nj.nextAttemptAt = null,
+            nj.providerStatus = 'DONOR_DELETED',
+            nj.lastError = :reason,
+            nj.updatedAt = :now
+        WHERE nj.donorRegistration.id = :donorId
+          AND nj.status IN (
+              lk.doh.entity.NotificationStatus.PENDING,
+              lk.doh.entity.NotificationStatus.QUEUED
+          )
+        """
+    )
+    int cancelAllPendingJobsForDeletedDonor(
+        @Param("donorId") UUID donorId,
+        @Param("reason") String reason,
+        @Param("now") Instant now
+    );
+
     @Query(
         """
         SELECT COUNT(DISTINCT nj.donorRegistration.id)
         FROM NotificationJob nj
         WHERE nj.donorRegistration.event.id = :eventId
+          AND nj.donorRegistration.status <> lk.doh.entity.RegistrationStatus.DELETED
           AND nj.notificationType IN :types
           AND nj.status IN (
               lk.doh.entity.NotificationStatus.SENT,
@@ -243,4 +274,3 @@ public interface NotificationJobRepository extends JpaRepository<NotificationJob
         @Param("types") Collection<NotificationType> types
     );
 }
-

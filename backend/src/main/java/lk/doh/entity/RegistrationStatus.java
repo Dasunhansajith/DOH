@@ -5,6 +5,6 @@ public enum RegistrationStatus {
     PENDING_SLOT,
     WAITLISTED,
     CANCELLED,
-    CHECKED_IN
+    CHECKED_IN,
+    DELETED
 }
-

@@ -345,8 +345,11 @@ class EmailNotificationSystemTest {
         );
 
         awaitCondition(() -> {
-            List<NotificationJob> jobs =
-                notificationJobRepository.findByDonorRegistrationId(confirmedResp.registrationId());
+            List<NotificationJob> jobs = notificationJobRepository
+                .findByDonorRegistrationId(confirmedResp.registrationId())
+                .stream()
+                .filter(j -> j.getChannel() == NotificationChannel.EMAIL)
+                .toList();
             return !jobs.isEmpty() && jobs.get(0).getStatus() == NotificationStatus.SENT;
         });
         assertThat(sentMessages).hasSize(2);
@@ -356,8 +359,12 @@ class EmailNotificationSystemTest {
         assertThat(confirmedEmail.htmlBody()).contains("SLIIT New Auditorium");
         assertThat(confirmedEmail.htmlBody()).contains("Confirmed");
 
-        NotificationJob confirmedJob =
-            notificationJobRepository.findByDonorRegistrationId(confirmedResp.registrationId()).get(0);
+        NotificationJob confirmedJob = notificationJobRepository
+            .findByDonorRegistrationId(confirmedResp.registrationId())
+            .stream()
+            .filter(j -> j.getChannel() == NotificationChannel.EMAIL)
+            .findFirst()
+            .orElseThrow();
         assertThat(confirmedJob.getStatus()).isEqualTo(NotificationStatus.SENT);
     }
 
@@ -843,4 +850,3 @@ class EmailNotificationSystemTest {
         return decoded.substring("http://localhost:5173/ticket/verify?token=".length());
     }
 }
-

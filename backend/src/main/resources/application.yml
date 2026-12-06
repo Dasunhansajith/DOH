@@ -16,6 +16,10 @@ server:
 spring:
   application:
     name: drops-of-hope-api
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:backend/.env[.properties]
   profiles:
     default: local
   servlet:
@@ -119,15 +123,23 @@ app:
       email: ${CAMPAIGN_SUPPORT_EMAIL:}
       phone: ${CAMPAIGN_SUPPORT_PHONE:}
     sms:
-      provider: ${SMS_PROVIDER:http}
+      provider: ${SMS_PROVIDER:notify_lk}
       enabled: ${SMS_ENABLED:false}
       api-url: ${SMS_API_URL:}
       api-key: ${SMS_API_KEY:}
       sender-id: ${SMS_SENDER_ID:DROPSHOPE}
       timeout-seconds: ${SMS_TIMEOUT_SECONDS:10}
+      notify-lk:
+        api-url: ${NOTIFY_LK_API_URL:https://app.notify.lk/api/v1/send}
+        user-id: ${NOTIFY_LK_USER_ID:}
+        api-key: ${NOTIFY_LK_API_KEY:}
+        sender-id: ${NOTIFY_LK_SENDER_ID:NotifyDEMO}
   admin:
     login-rate-limit-max-requests: ${ADMIN_LOGIN_RATE_LIMIT_MAX:10}
     login-rate-limit-window-seconds: ${ADMIN_LOGIN_RATE_LIMIT_WINDOW_SECONDS:60}
+    delete-max-failed-attempts: ${ADMIN_DELETE_MAX_FAILED_ATTEMPTS:5}
+    delete-failure-window-seconds: ${ADMIN_DELETE_FAILURE_WINDOW_SECONDS:300}
+    delete-lockout-seconds: ${ADMIN_DELETE_LOCKOUT_SECONDS:300}
     bootstrap:
       email: ${ADMIN_BOOTSTRAP_EMAIL:}
       password: ${ADMIN_BOOTSTRAP_PASSWORD:}
@@ -135,7 +147,7 @@ app:
   google-sheets:
     enabled: ${GOOGLE_SHEETS_ENABLED:true}
     spreadsheet-id: ${GOOGLE_SHEETS_SPREADSHEET_ID:}
-    worksheet-name: ${GOOGLE_SHEETS_WORKSHEET_NAME:Drops of Hope 2027 Donors}
-    service-account-json-path: ${GOOGLE_SERVICE_ACCOUNT_JSON:}
+    worksheet-name: ${GOOGLE_SHEETS_WORKSHEET_NAME:Donors}
+    service-account-json: ${GOOGLE_SERVICE_ACCOUNT_JSON:}
+    service-account-json-path: ${GOOGLE_SERVICE_ACCOUNT_JSON_PATH:}
     service-account-json-base64: ${GOOGLE_SERVICE_ACCOUNT_JSON_BASE64:}
-

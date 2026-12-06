@@ -8,7 +8,46 @@ export interface AdminProfile {
   email: string;
   fullName: string;
   role: string;
+  accessLevel?: 'LEAD_ADMIN' | 'CHECK_IN_STAFF' | string;
   lastLoginAt: string | null;
+}
+
+export function isLeadAdminRole(admin: AdminProfile | null | undefined): boolean {
+  if (!admin) return false;
+  const candidate = (admin.accessLevel || admin.role || '').trim().toUpperCase();
+  return (
+    candidate === 'LEAD_ADMIN' ||
+    candidate === 'ROLE_ADMIN' ||
+    candidate === 'ROLE_LEAD_ADMIN'
+  );
+}
+
+export function isCheckInStaffRole(admin: AdminProfile | null | undefined): boolean {
+  if (!admin) return false;
+  const candidate = (admin.accessLevel || admin.role || '').trim().toUpperCase();
+  return candidate === 'CHECK_IN_STAFF' || candidate === 'ROLE_CHECK_IN_STAFF';
+}
+
+export interface SlotCheckInBreakdownItem {
+  slotId: string;
+  slotLabel: string | null;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  assignedCount: number;
+  checkedInCount: number;
+}
+
+export interface RecentCheckInItem {
+  checkInId: string;
+  registrationReference: string;
+  ticketReference: string;
+  donorName: string;
+  slotLabel: string | null;
+  checkedInAt: string;
+  checkedInByName: string | null;
+  checkedInByEmail: string;
+  checkInMethod: 'QR_SCAN' | 'MANUAL_ENTRY';
 }
 
 export interface AdminDashboardOverview {
@@ -32,6 +71,8 @@ export interface AdminDashboardOverview {
   activeTimeSlotCount: number;
   totalSlotCapacity: number;
   totalSlotAllocated: number;
+  slotCheckInBreakdown: SlotCheckInBreakdownItem[];
+  recentCheckIns: RecentCheckInItem[];
 }
 
 export interface RecentDonorRegistrationItem {
@@ -60,6 +101,7 @@ export interface AdminDonorListItem {
   registrationId: string;
   registrationReference: string;
   donorName: string;
+  itNumber: string | null;
   registeredAt: string;
   registrationStatus: BackendRegistrationStatus;
   slotAssignmentStatus: 'ASSIGNED' | 'PENDING' | 'WAITLISTED' | 'CANCELLED';
@@ -150,8 +192,46 @@ export interface GoogleSheetsExportResult {
   message: string;
 }
 
+export interface AdminDeleteDonorResult {
+  registrationId: string;
+  registrationReference: string;
+  donorName: string;
+  previousStatus: BackendRegistrationStatus;
+  currentStatus: BackendRegistrationStatus;
+  deletedAt: string;
+  deletedByEmail: string;
+  ticketInvalidated: boolean;
+  invalidatedTicketReference: string | null;
+  slotSeatReleased: boolean;
+  releasedSlotId: string | null;
+  releasedSlotLabel: string | null;
+  cancelledNotificationsCount: number;
+  auditId: string;
+  message: string;
+}
+
+export class AdminDeleteDonorError extends Error {
+  readonly code: string;
+  readonly status: number;
+  readonly retryAfterSeconds: number | null;
+
+  constructor(
+    code: string,
+    status: number,
+    message: string,
+    retryAfterSeconds: number | null = null,
+  ) {
+    super(message);
+    this.name = 'AdminDeleteDonorError';
+    this.code = code;
+    this.status = status;
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 export type AdminApiErrorCode =
   | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
   | 'INVALID_CREDENTIALS'
   | 'RATE_LIMITED'
   | 'NETWORK';
@@ -613,7 +693,18 @@ export async function exportDonorsToGoogleSheets(
     throw new AdminApiError('NETWORK', 0, 'Network error while exporting to Google Sheets.');
   }
 
-  if (response.status === 401 || response.status === 403) {
+  if (response.status === 401) {
+    throw new AdminApiError('UNAUTHORIZED', response.status, 'Your admin session has expired.');
+  }
+  if (response.status === 403) {
+    const body = await parseErrorResponse(response);
+    if (body.code) {
+      throw new AdminApiError(
+        'FORBIDDEN',
+        response.status,
+        body.message || 'You do not have permission to export donor records to Google Sheets.',
+      );
+    }
     throw new AdminApiError('UNAUTHORIZED', response.status, 'Your admin session has expired.');
   }
   if (!response.ok) {
@@ -627,3 +718,57 @@ export async function exportDonorsToGoogleSheets(
   return (await response.json()) as GoogleSheetsExportResult;
 }
 
+export async function deleteAdminDonorRegistration(
+  registrationId: string,
+  password: string,
+  acknowledged: boolean,
+): Promise<AdminDeleteDonorResult> {
+  const baseUrl = getAdminApiBaseUrl();
+  const csrf = await fetchCsrfToken();
+
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}/api/admin/donors/${encodeURIComponent(registrationId)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...(csrf.token ? { [csrf.headerName || 'X-XSRF-TOKEN']: csrf.token } : {}),
+      },
+      body: JSON.stringify({
+        password,
+        acknowledged,
+      }),
+    });
+  } catch {
+    throw new AdminDeleteDonorError(
+      'NETWORK',
+      0,
+      'Network error while confirming donor registration deletion.',
+    );
+  }
+
+  if (response.status === 401) {
+    throw new AdminApiError('UNAUTHORIZED', response.status, 'Your admin session has expired.');
+  }
+
+  if (!response.ok) {
+    const body = await parseErrorResponse(response);
+    if (response.status === 403 && body.code !== 'PASSWORD_VERIFICATION_FAILED') {
+      throw new AdminApiError('UNAUTHORIZED', response.status, 'Your admin session has expired.');
+    }
+    const retryAfterHeader = response.headers.get('Retry-After');
+    const parsedRetry = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : NaN;
+    throw new AdminDeleteDonorError(
+      body.code || 'DELETE_FAILED',
+      response.status,
+      body.message || 'Unable to delete donor registration.',
+      Number.isFinite(parsedRetry) ? parsedRetry : null,
+    );
+  }
+
+  return (await response.json()) as AdminDeleteDonorResult;
+}

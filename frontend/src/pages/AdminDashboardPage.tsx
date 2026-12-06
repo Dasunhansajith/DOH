@@ -4,7 +4,9 @@ import {
   AlertCircle,
   Calendar,
   CalendarClock,
+  CheckCircle2,
   ExternalLink,
+  History,
   LogOut,
   MapPin,
   Menu,
@@ -108,6 +110,23 @@ export function AdminDashboardPage() {
 
   useEffect(() => {
     void loadDashboardData(pageIndex);
+
+    // Gentle visibility-aware refresh every 30s without excessive background polling
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void loadDashboardData(pageIndex);
+      }
+    }, 30_000);
+
+    const handleFocus = () => {
+      void loadDashboardData(pageIndex);
+    };
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [loadDashboardData, pageIndex]);
 
   const handleLogout = async () => {
@@ -286,20 +305,27 @@ export function AdminDashboardPage() {
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
 
-                <button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  className="flex min-h-11 w-full cursor-not-allowed items-center justify-between rounded-xl border border-dashed border-[#171717]/15 bg-white px-4 py-2.5 text-xs font-semibold text-[#666666] opacity-80"
+                <Link
+                  to="/admin/scanner"
+                  className="flex min-h-11 items-center justify-between rounded-xl bg-[#C8102E] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#a60d26]"
                 >
                   <span className="flex items-center gap-2">
-                    <QrCode className="h-3.5 w-3.5 text-[#C8102E]" aria-hidden="true" />
+                    <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Launch QR Check-in Scanner</span>
                   </span>
-                  <span className="rounded-full bg-[#FAF9F7] px-2 py-0.5 text-[10px] font-bold text-[#666666] uppercase">
-                    Coming Soon
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  to="/admin/check-ins"
+                  className="flex min-h-11 items-center justify-between rounded-xl border border-[#171717]/12 bg-[#FAF9F7] px-4 py-2.5 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/40 hover:text-[#C8102E]"
+                >
+                  <span className="flex items-center gap-2">
+                    <History className="h-3.5 w-3.5 text-[#C8102E]" aria-hidden="true" />
+                    <span>View Check-in History</span>
                   </span>
-                </button>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </section>
@@ -326,6 +352,114 @@ export function AdminDashboardPage() {
           {/* Statistics Cards */}
           <AdminStatsCards overview={overview} isLoading={overviewLoading} />
 
+          {/* Live Check-in Analytics: By Time Slot + Recent Check-ins */}
+          {overview &&
+          (overview.slotCheckInBreakdown.length > 0 || overview.recentCheckIns.length > 0) ? (
+            <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="rounded-2xl border border-[#171717]/10 bg-white p-6 shadow-[0_10px_28px_-22px_rgba(23,23,23,0.18)] lg:col-span-6">
+                <div className="flex items-center justify-between gap-2 border-b border-[#171717]/8 pb-3">
+                  <div>
+                    <h2 className="font-display text-sm font-extrabold text-[#171717]">
+                      Check-ins by Time Slot
+                    </h2>
+                    <p className="text-xs text-[#666666]">
+                      Arrivals vs assigned donors for each active slot
+                    </p>
+                  </div>
+                  <Link
+                    to="/admin/slots"
+                    className="text-xs font-bold text-[#C8102E] hover:underline"
+                  >
+                    Manage Slots &rarr;
+                  </Link>
+                </div>
+
+                {overview.slotCheckInBreakdown.length === 0 ? (
+                  <p className="py-6 text-xs text-[#666666]">No active time slots configured.</p>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {overview.slotCheckInBreakdown.map((item) => {
+                      const pct =
+                        item.assignedCount > 0
+                          ? Math.min(
+                              100,
+                              Math.round((item.checkedInCount / item.assignedCount) * 100),
+                            )
+                          : 0;
+                      return (
+                        <div key={item.slotId} className="space-y-1 text-xs">
+                          <div className="flex items-center justify-between font-semibold">
+                            <span className="text-[#171717]">
+                              {item.slotLabel || 'Slot Window'}
+                            </span>
+                            <span className="font-mono text-[#171717]">
+                              {item.checkedInCount} / {item.assignedCount} checked in
+                            </span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[#FAF9F7]">
+                            <div
+                              className="h-full rounded-full bg-emerald-600 transition-all"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-[#171717]/10 bg-white p-6 shadow-[0_10px_28px_-22px_rgba(23,23,23,0.18)] lg:col-span-6">
+                <div className="flex items-center justify-between gap-2 border-b border-[#171717]/8 pb-3">
+                  <div>
+                    <h2 className="font-display text-sm font-extrabold text-[#171717]">
+                      Recent Check-ins
+                    </h2>
+                    <p className="text-xs text-[#666666]">
+                      Latest donors checked in via QR Scanner
+                    </p>
+                  </div>
+                  <Link
+                    to="/admin/check-ins"
+                    className="text-xs font-bold text-[#C8102E] hover:underline"
+                  >
+                    View All &rarr;
+                  </Link>
+                </div>
+
+                {overview.recentCheckIns.length === 0 ? (
+                  <div className="flex flex-col items-center gap-2 py-8 text-center text-xs text-[#666666]">
+                    <CheckCircle2 className="h-5 w-5 text-[#999999]" aria-hidden="true" />
+                    <span>No donor check-ins recorded yet.</span>
+                  </div>
+                ) : (
+                  <div className="mt-3 divide-y divide-[#171717]/8">
+                    {overview.recentCheckIns.map((ci) => (
+                      <div
+                        key={ci.checkInId}
+                        className="flex items-center justify-between gap-3 py-2.5 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-bold text-[#171717]">{ci.donorName}</p>
+                          <p className="text-[11px] text-[#666666]">
+                            <span className="font-mono text-[#C8102E]">
+                              {ci.registrationReference}
+                            </span>{' '}
+                            · {ci.slotLabel || 'Assigned Slot'}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right text-[11px] text-[#666666]">
+                          <p className="font-semibold text-emerald-700">Checked In</p>
+                          <p>{ci.checkedInByName || ci.checkedInByEmail}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          ) : null}
+
           {/* Recent Donor Registrations */}
           <RecentRegistrationsTable
             data={recentPage}
@@ -339,4 +473,3 @@ export function AdminDashboardPage() {
     </div>
   );
 }
-

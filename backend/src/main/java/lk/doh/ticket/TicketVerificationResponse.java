@@ -14,7 +14,8 @@ public record TicketVerificationResponse(
     String eventName,
     LocalDate eventDate,
     String venue,
+    String venueAddress,
+    String timeZone,
     AssignedTimeSlotSummary assignedTimeSlot,
     String message
 ) {}
-

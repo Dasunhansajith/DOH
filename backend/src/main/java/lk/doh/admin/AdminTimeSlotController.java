@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/admin/slots")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'LEAD_ADMIN')")
 public class AdminTimeSlotController {
 
     private final AdminTimeSlotService timeSlotService;
@@ -105,4 +105,3 @@ public class AdminTimeSlotController {
             .body(body);
     }
 }
-

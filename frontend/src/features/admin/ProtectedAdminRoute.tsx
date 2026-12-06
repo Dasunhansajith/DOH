@@ -1,10 +1,19 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { isLeadAdminRole } from '@/features/admin/adminApi';
 import { useAdminAuth } from '@/features/admin/AdminAuthContext';
 
-export function ProtectedAdminRoute({ children }: { children: ReactNode }) {
-  const { status } = useAdminAuth();
+interface ProtectedAdminRouteProps {
+  children: ReactNode;
+  requiredAccess?: 'ANY' | 'LEAD_ADMIN';
+}
+
+export function ProtectedAdminRoute({
+  children,
+  requiredAccess = 'ANY',
+}: ProtectedAdminRouteProps) {
+  const { admin, status } = useAdminAuth();
   const location = useLocation();
 
   if (status === 'checking') {
@@ -31,6 +40,9 @@ export function ProtectedAdminRoute({ children }: { children: ReactNode }) {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   }
 
+  if (requiredAccess === 'LEAD_ADMIN' && !isLeadAdminRole(admin)) {
+    return <Navigate to="/admin/scanner" replace />;
+  }
+
   return <>{children}</>;
 }
-

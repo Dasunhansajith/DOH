@@ -2,13 +2,17 @@ package lk.doh.notification;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import lk.doh.config.NotificationProperties;
 import lk.doh.entity.DonorRegistration;
+import lk.doh.entity.EventConfig;
+import lk.doh.entity.EventScheduleStatus;
 import lk.doh.entity.NotificationChannel;
 import lk.doh.entity.NotificationJob;
 import lk.doh.entity.NotificationStatus;
 import lk.doh.entity.NotificationType;
+import lk.doh.entity.RegistrationStatus;
 import lk.doh.entity.TimeSlot;
 import lk.doh.repository.NotificationJobRepository;
 import org.slf4j.Logger;
@@ -27,6 +31,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class NotificationQueueService {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationQueueService.class);
+
+    private static final List<NotificationStatus> ACTIVE_OR_SENT_SMS_STATUSES = List.of(
+        NotificationStatus.QUEUED,
+        NotificationStatus.PENDING,
+        NotificationStatus.PROCESSING,
+        NotificationStatus.SENT,
+        NotificationStatus.DELIVERED
+    );
 
     private final NotificationJobRepository notificationJobRepository;
     private final NotificationProperties notificationProperties;
@@ -136,12 +148,114 @@ public class NotificationQueueService {
         );
     }
 
+    /**
+     * Enqueues at most one automatic appointment confirmation SMS when the donor registration,
+     * assigned time slot, campaign schedule, notification consent, and Sri Lankan mobile number
+     * are all valid and confirmed.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public NotificationJob queueAppointmentSmsIfEligible(DonorRegistration registration) {
+        if (
+            registration == null
+                || registration.isDeleted()
+                || registration.getStatus() != RegistrationStatus.CONFIRMED
+                || !registration.isNotificationConsent()
+        ) {
+            return null;
+        }
+
+        EventConfig event = registration.getEvent();
+        if (event == null || event.getScheduleStatus() != EventScheduleStatus.CONFIRMED) {
+            return null;
+        }
+
+        TimeSlot slot = registration.getTimeSlot();
+        if (slot == null || !slot.isActive()) {
+            return null;
+        }
+
+        String canonicalPhone = ConfigurableHttpSmsProvider.normalizeSriLankanE164(
+            registration.getPhone()
+        );
+        if (canonicalPhone == null) {
+            return null;
+        }
+
+        String idempotencyKey = "AUTO_SMS_CONFIRM:" + registration.getId();
+        if (notificationJobRepository.existsByIdempotencyKey(idempotencyKey)) {
+            log.debug(
+                "Skipping duplicate automatic SMS job registrationId={}",
+                registration.getId()
+            );
+            return null;
+        }
+
+        if (
+            notificationJobRepository
+                .existsByDonorRegistrationIdAndChannelAndNotificationTypeAndStatusIn(
+                    registration.getId(),
+                    NotificationChannel.SMS,
+                    NotificationType.APPOINTMENT_CONFIRMED,
+                    ACTIVE_OR_SENT_SMS_STATUSES
+                )
+        ) {
+            log.debug(
+                "Skipping automatic SMS job because appointment SMS already active/sent registrationId={}",
+                registration.getId()
+            );
+            return null;
+        }
+
+        int apptVersion =
+            registration.getAppointmentVersion() == null || registration.getAppointmentVersion() < 1
+                ? 1
+                : registration.getAppointmentVersion();
+
+        NotificationJob job = new NotificationJob();
+        job.setDonorRegistration(registration);
+        job.setChannel(NotificationChannel.SMS);
+        job.setNotificationType(NotificationType.APPOINTMENT_CONFIRMED);
+        job.setIdempotencyKey(idempotencyKey);
+        job.setRecipient(canonicalPhone);
+        job.setAppointmentVersion(apptVersion);
+        job.setStatus(NotificationStatus.QUEUED);
+        job.setProviderStatus("QUEUED");
+        job.setRetryCount(0);
+        job.setMaxRetries(Math.max(1, notificationProperties.getMaxRetries()));
+        job.setNextAttemptAt(Instant.now());
+
+        NotificationJob saved;
+        try {
+            saved = notificationJobRepository.saveAndFlush(job);
+        } catch (DataIntegrityViolationException ex) {
+            log.debug(
+                "Duplicate automatic SMS idempotency constraint skipped registrationId={}",
+                registration.getId()
+            );
+            return null;
+        }
+
+        UUID jobId = saved.getId();
+        eventPublisher.publishEvent(new NotificationQueuedEvent(jobId, NotificationChannel.SMS));
+        log.info(
+            "Queued automatic SMS notification jobId={} registrationId={} type={}",
+            jobId,
+            registration.getId(),
+            NotificationType.APPOINTMENT_CONFIRMED
+        );
+        return saved;
+    }
+
     private NotificationJob enqueueEmailJob(
         DonorRegistration registration,
         NotificationType type,
         String idempotencyKey,
         String payloadMetadata
     ) {
+        if (registration == null || registration.isDeleted()) {
+            log.debug("Skipping notification job enqueue because donor registration is deleted");
+            return null;
+        }
         if (notificationJobRepository.existsByIdempotencyKey(idempotencyKey)) {
             log.debug(
                 "Skipping duplicate notification job registrationId={} type={}",
@@ -191,4 +305,3 @@ public class NotificationQueueService {
         return value.length() <= maxLen ? value : value.substring(0, maxLen);
     }
 }
-

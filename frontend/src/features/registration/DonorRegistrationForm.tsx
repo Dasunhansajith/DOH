@@ -18,6 +18,7 @@ import {
   PRIVACY_CONSENT_CONFIG,
   REGISTRATION_STATUS_CONFIG,
 } from '@/data/registrationConfig';
+import { usePublicEvent } from '@/features/public/PublicEventContext';
 import { PersonalInformationFields } from '@/features/registration/PersonalInformationFields';
 import { RegistrationStatusNotice } from '@/features/registration/RegistrationStatusNotice';
 import { StudentInformationFields } from '@/features/registration/StudentInformationFields';
@@ -97,6 +98,11 @@ function formatConfirmedEventDate(
  * Preserves existing Bento UI, validation rules, and animations without any client persistence.
  */
 export function DonorRegistrationForm() {
+  const { event: liveEvent, loading: eventLoading } = usePublicEvent();
+  const isRegistrationOpen = liveEvent
+    ? liveEvent.registrationCurrentlyOpen
+    : REGISTRATION_STATUS_CONFIG.isOpen;
+
   const [values, setValues] = useState<DonorRegistrationFormValues>(INITIAL_REGISTRATION_VALUES);
   const [errors, setErrors] = useState<DonorRegistrationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -181,7 +187,7 @@ export function DonorRegistrationForm() {
 
   const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!REGISTRATION_STATUS_CONFIG.isOpen || isSubmitting) return;
+    if (!isRegistrationOpen || eventLoading || isSubmitting) return;
 
     setSubmissionError(null);
     const formErrors = validateRegistrationForm(values);
@@ -624,17 +630,23 @@ export function DonorRegistrationForm() {
           type="submit"
           variant="primary"
           size="lg"
-          disabled={!REGISTRATION_STATUS_CONFIG.isOpen || isSubmitting}
+          disabled={!isRegistrationOpen || eventLoading || isSubmitting}
           aria-busy={isSubmitting}
           className="w-full shrink-0 px-8 sm:w-auto"
         >
-          {!REGISTRATION_STATUS_CONFIG.isOpen ? (
+          {!isRegistrationOpen ? (
             <Lock className="h-4 w-4" aria-hidden="true" />
           ) : isSubmitting ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : null}
-          <span>{isSubmitting ? 'Submitting...' : 'Submit Registration'}</span>
-          {REGISTRATION_STATUS_CONFIG.isOpen && !isSubmitting ? (
+          <span>
+            {!isRegistrationOpen
+              ? 'Registration Closed'
+              : isSubmitting
+                ? 'Submitting...'
+                : 'Submit Registration'}
+          </span>
+          {isRegistrationOpen && !isSubmitting ? (
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           ) : null}
         </Button>

@@ -67,6 +67,7 @@ public class QrTicketRedemptionService {
         if (
             ticket == null
                 || ticket.getStatus() == TicketStatus.REVOKED
+                || job.getDonorRegistration().isDeleted()
                 || job.getDonorRegistration().getStatus() == RegistrationStatus.CANCELLED
         ) {
             return null;
@@ -135,6 +136,13 @@ public class QrTicketRedemptionService {
         }
 
         QrTicket ticket = record.getQrTicket();
+        if (
+            ticket.getStatus() == TicketStatus.REVOKED
+                || ticket.getDonorRegistration().isDeleted()
+                || ticket.getDonorRegistration().getStatus() == RegistrationStatus.CANCELLED
+        ) {
+            throw new InvalidTicketRedemptionException(HttpStatus.GONE, EXPIRED_OR_USED_MESSAGE);
+        }
         TicketVerificationResponse summary = ticketVerificationService.toVerificationResponse(ticket);
 
         String qrCodeDataUrl = null;
@@ -175,4 +183,3 @@ public class QrTicketRedemptionService {
         );
     }
 }
-

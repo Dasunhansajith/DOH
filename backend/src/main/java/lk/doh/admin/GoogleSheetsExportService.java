@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lk.doh.admin.GoogleSheetsClient.RowUpdate;
 import lk.doh.config.GoogleSheetsProperties;
 import org.slf4j.Logger;
@@ -20,10 +23,15 @@ import org.springframework.stereotype.Service;
 public class GoogleSheetsExportService {
 
     private static final Logger log = LoggerFactory.getLogger(GoogleSheetsExportService.class);
+    private static final Pattern SPREADSHEET_URL_PATTERN =
+        Pattern.compile("/spreadsheets/d/([a-zA-Z0-9-_]+)");
+    private static final Pattern VALID_SPREADSHEET_ID_PATTERN =
+        Pattern.compile("^[a-zA-Z0-9-_]{8,}$");
 
     private final GoogleSheetsProperties properties;
     private final GoogleSheetsClient googleSheetsClient;
     private final AdminDonorManagementService donorManagementService;
+    private final ReentrantLock exportLock = new ReentrantLock();
 
     public GoogleSheetsExportService(
         GoogleSheetsProperties properties,
@@ -37,8 +45,8 @@ public class GoogleSheetsExportService {
 
     public GoogleSheetsStatusResponse getStatus() {
         boolean enabled = properties.isEnabled();
-        String spreadsheetId = properties.getSpreadsheetId();
-        boolean spreadsheetConfigured = spreadsheetId != null && !spreadsheetId.isBlank();
+        String spreadsheetId = resolveSpreadsheetId(properties.getSpreadsheetId());
+        boolean spreadsheetConfigured = spreadsheetId != null;
         boolean credentialsConfigured = googleSheetsClient.areCredentialsConfigured();
         boolean configured = enabled && spreadsheetConfigured && credentialsConfigured;
 
@@ -47,7 +55,7 @@ public class GoogleSheetsExportService {
             message = "Google Sheets export is disabled by server configuration.";
         } else if (!spreadsheetConfigured || !credentialsConfigured) {
             message =
-                "Google Sheets export is not configured yet. Configure GOOGLE_SHEETS_SPREADSHEET_ID and backend service account credentials (GOOGLE_SERVICE_ACCOUNT_JSON or GOOGLE_SERVICE_ACCOUNT_JSON_BASE64) to enable sync.";
+                "Google Sheets export requires GOOGLE_SHEETS_SPREADSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON (raw JSON, GOOGLE_SERVICE_ACCOUNT_JSON_PATH, or GOOGLE_SERVICE_ACCOUNT_JSON_BASE64) on the backend.";
         } else {
             message =
                 "Ready to sync matching donor records to worksheet \""
@@ -75,7 +83,30 @@ public class GoogleSheetsExportService {
             );
         }
 
-        String spreadsheetId = properties.getSpreadsheetId().trim();
+        if (!exportLock.tryLock()) {
+            throw new GoogleSheetsExportException(
+                HttpStatus.CONFLICT,
+                "GOOGLE_SHEETS_EXPORT_IN_PROGRESS",
+                "A Google Sheets export is already running. Please wait for it to finish."
+            );
+        }
+
+        try {
+            return executeExport(filter);
+        } finally {
+            exportLock.unlock();
+        }
+    }
+
+    private GoogleSheetsExportResponse executeExport(AdminDonorFilter filter) {
+        String spreadsheetId = resolveSpreadsheetId(properties.getSpreadsheetId());
+        if (spreadsheetId == null) {
+            throw new GoogleSheetsExportException(
+                HttpStatus.BAD_REQUEST,
+                "GOOGLE_SHEETS_INVALID_SPREADSHEET_ID",
+                "Configured GOOGLE_SHEETS_SPREADSHEET_ID is invalid."
+            );
+        }
         String worksheetName = properties.getWorksheetName().trim();
 
         List<AdminDonorRowResult> matchingDonors =
@@ -163,6 +194,18 @@ public class GoogleSheetsExportService {
         );
     }
 
+    static String resolveSpreadsheetId(String rawValue) {
+        if (rawValue == null || rawValue.isBlank()) {
+            return null;
+        }
+        String trimmed = rawValue.trim();
+        Matcher urlMatcher = SPREADSHEET_URL_PATTERN.matcher(trimmed);
+        if (urlMatcher.find()) {
+            trimmed = urlMatcher.group(1);
+        }
+        return VALID_SPREADSHEET_ID_PATTERN.matcher(trimmed).matches() ? trimmed : null;
+    }
+
     private boolean rowsEqual(List<Object> actual, List<Object> expected) {
         if (actual == null || actual.size() != expected.size()) {
             return false;
@@ -175,4 +218,3 @@ public class GoogleSheetsExportService {
         return true;
     }
 }
-

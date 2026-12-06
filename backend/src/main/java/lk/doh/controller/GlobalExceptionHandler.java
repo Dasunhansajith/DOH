@@ -1,9 +1,14 @@
 package lk.doh.controller;
 
+import java.nio.file.InvalidPathException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import lk.doh.admin.AdminAuthenticationFailedException;
+import lk.doh.admin.AdminCheckInException;
+import lk.doh.admin.AdminDonorDeletionException;
+import lk.doh.admin.AdminSettingsException;
 import lk.doh.admin.DonorNotFoundException;
 import lk.doh.admin.GoogleSheetsExportException;
 import lk.doh.admin.SlotOperationException;
@@ -143,9 +148,73 @@ public class GlobalExceptionHandler {
         return buildNoStoreTicketError(ex.getHttpStatus(), ex.getErrorCode(), ex.getMessage());
     }
 
+    @ExceptionHandler(AdminSettingsException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdminSettings(AdminSettingsException ex) {
+        return buildNoStoreTicketError(ex.getHttpStatus(), ex.getErrorCode(), ex.getMessage());
+    }
+
+    @ExceptionHandler(AdminCheckInException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdminCheckIn(AdminCheckInException ex) {
+        ApiErrorResponse body = new ApiErrorResponse(
+            Instant.now(),
+            ex.getHttpStatus().value(),
+            ex.getHttpStatus().getReasonPhrase(),
+            ex.getErrorCode(),
+            ex.getMessage(),
+            ex.getDetails()
+        );
+        return ResponseEntity.status(ex.getHttpStatus())
+            .cacheControl(CacheControl.noStore().mustRevalidate())
+            .header(HttpHeaders.PRAGMA, "no-cache")
+            .header("X-Content-Type-Options", "nosniff")
+            .header("Referrer-Policy", "no-referrer")
+            .body(body);
+    }
+
+    @ExceptionHandler(AdminDonorDeletionException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdminDonorDeletion(
+        AdminDonorDeletionException ex
+    ) {
+        ApiErrorResponse body = new ApiErrorResponse(
+            Instant.now(),
+            ex.getHttpStatus().value(),
+            ex.getHttpStatus().getReasonPhrase(),
+            ex.getErrorCode(),
+            ex.getMessage(),
+            null
+        );
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(ex.getHttpStatus())
+            .cacheControl(CacheControl.noStore().mustRevalidate())
+            .header(HttpHeaders.PRAGMA, "no-cache")
+            .header("X-Content-Type-Options", "nosniff")
+            .header("Referrer-Policy", "no-referrer");
+        if (ex.getRetryAfterSeconds() != null && ex.getRetryAfterSeconds() > 0L) {
+            builder.header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()));
+        }
+        return builder.body(body);
+    }
+
+    @ExceptionHandler(InvalidPathException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidPath(InvalidPathException ex) {
+        return buildNoStoreTicketError(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "CONFIGURATION_ERROR",
+            "Configured filesystem path is invalid."
+        );
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
-        return buildNoStoreTicketError(HttpStatus.BAD_REQUEST, "INVALID_FILTER", ex.getMessage());
+        String rawMsg = ex.getMessage();
+        String safeMessage =
+            rawMsg == null
+                    || rawMsg.isBlank()
+                    || rawMsg.contains("{")
+                    || rawMsg.toLowerCase(Locale.ROOT).contains("private_key")
+                    || rawMsg.toLowerCase(Locale.ROOT).contains("service_account")
+                ? "Invalid request argument or server configuration."
+                : rawMsg;
+        return buildNoStoreTicketError(HttpStatus.BAD_REQUEST, "INVALID_FILTER", safeMessage);
     }
 
     @ExceptionHandler(InvalidTicketTokenException.class)
@@ -233,4 +302,3 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 }
-

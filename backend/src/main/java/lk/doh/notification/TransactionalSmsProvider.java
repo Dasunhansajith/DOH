@@ -9,6 +9,12 @@ public interface TransactionalSmsProvider {
 
     boolean isConfigured();
 
+    /**
+     * Returns the configured public Sender ID for this provider, if applicable.
+     */
+    default String activeSenderId() {
+        return null;
+    }
+
     SmsSendResult sendSms(SmsMessage message) throws SmsDeliveryException;
 }
-

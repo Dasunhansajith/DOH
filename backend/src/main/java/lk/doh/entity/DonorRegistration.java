@@ -9,6 +9,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "donor_registrations")
@@ -68,6 +70,15 @@ public class DonorRegistration extends BaseAuditedEntity {
 
     @Column(name = "notification_consent", nullable = false)
     private boolean notificationConsent = true;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
+    @Column(name = "deleted_by_admin_id")
+    private UUID deletedByAdminId;
+
+    @Column(name = "deleted_by_email", length = 254)
+    private String deletedByEmail;
 
     public EventConfig getEvent() {
         return event;
@@ -196,5 +207,32 @@ public class DonorRegistration extends BaseAuditedEntity {
     public void setNotificationConsent(boolean notificationConsent) {
         this.notificationConsent = notificationConsent;
     }
-}
 
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(Instant deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    public UUID getDeletedByAdminId() {
+        return deletedByAdminId;
+    }
+
+    public void setDeletedByAdminId(UUID deletedByAdminId) {
+        this.deletedByAdminId = deletedByAdminId;
+    }
+
+    public String getDeletedByEmail() {
+        return deletedByEmail;
+    }
+
+    public void setDeletedByEmail(String deletedByEmail) {
+        this.deletedByEmail = deletedByEmail;
+    }
+
+    public boolean isDeleted() {
+        return status == RegistrationStatus.DELETED || deletedAt != null;
+    }
+}

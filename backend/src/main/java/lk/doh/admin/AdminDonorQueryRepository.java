@@ -104,9 +104,12 @@ public class AdminDonorQueryRepository {
     }
 
     private QueryPlan buildQueryPlan(UUID eventId, AdminDonorFilter filter) {
-        StringBuilder where = new StringBuilder("WHERE dr.event.id = :eventId");
+        StringBuilder where = new StringBuilder(
+            "WHERE dr.event.id = :eventId AND dr.status <> :deletedStatus"
+        );
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("eventId", eventId);
+        params.put("deletedStatus", RegistrationStatus.DELETED);
 
         if (filter.search() != null) {
             String normalizedSearch = filter.search().toLowerCase(Locale.ROOT);
@@ -117,9 +120,11 @@ public class AdminDonorQueryRepository {
 
             where.append(
                 " AND (LOWER(dr.fullName) LIKE :nameSearch "
+                    + "OR (dr.itNumber IS NOT NULL AND LOWER(dr.itNumber) LIKE :itSearch) "
                     + "OR REPLACE(LOWER(CAST(dr.id AS string)), '-', '') LIKE :refSearch)"
             );
             params.put("nameSearch", "%" + normalizedSearch + "%");
+            params.put("itSearch", "%" + normalizedSearch + "%");
             params.put("refSearch", refCandidate.isEmpty() ? "%" + normalizedSearch + "%" : refCandidate + "%");
         }
 
@@ -212,4 +217,3 @@ public class AdminDonorQueryRepository {
 
     private record QueryPlan(String whereClause, Map<String, Object> parameters) {}
 }
-
