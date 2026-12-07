@@ -155,7 +155,7 @@ export function GalleryLightbox({
         >
           {/* Top Bar: Counter + Year + Close */}
           <div
-            className="flex items-center justify-between px-4 py-4 sm:px-8 sm:py-5"
+            className="flex items-center justify-between px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:py-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -180,7 +180,7 @@ export function GalleryLightbox({
           </div>
 
           {/* Center Image Stage (full uncropped photograph) */}
-          <div className="relative flex flex-1 items-center justify-center px-3 pb-6 sm:px-16 sm:pb-10">
+          <div className="relative flex flex-1 items-center justify-center px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-16 sm:pb-10">
             {photos.length > 1 ? (
               <button
                 type="button"
@@ -205,7 +205,7 @@ export function GalleryLightbox({
                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="max-h-[78vh] max-w-[92vw] object-contain select-none sm:max-w-[82vw]"
+                className="max-h-[74dvh] max-w-[92vw] object-contain select-none sm:max-h-[78dvh] sm:max-w-[82vw]"
                 draggable={false}
               />
             </AnimatePresence>

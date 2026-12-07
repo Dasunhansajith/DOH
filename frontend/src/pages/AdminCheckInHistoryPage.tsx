@@ -116,41 +116,42 @@ export function AdminCheckInHistoryPage() {
   const totalPages = data?.totalPages ?? 0;
 
   return (
-    <div className="flex min-h-screen bg-[#FAF9F7] text-[#171717]">
+    <div className="flex min-h-dvh bg-[#FAF9F7] text-[#171717]">
       <AdminSidebar
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-[#171717]/8 bg-white/95 backdrop-blur-md">
-          <div className="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 border-b border-[#171717]/8 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2.5 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#171717]/12 bg-white text-[#171717] transition hover:border-[#C8102E]/40 lg:hidden"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#171717]/12 bg-white text-[#171717] transition hover:border-[#C8102E]/40 lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
-              <div>
-                <p className="text-[11px] font-bold tracking-[0.18em] text-[#C8102E] uppercase">
+              <div className="min-w-0">
+                <p className="truncate text-[10px] font-bold tracking-[0.16em] text-[#C8102E] uppercase sm:text-[11px] sm:tracking-[0.18em]">
                   Drops of Hope 2027
                 </p>
-                <h1 className="font-display text-lg font-extrabold tracking-tight text-[#171717] sm:text-xl">
+                <h1 className="truncate font-display text-base font-extrabold tracking-tight text-[#171717] sm:text-xl">
                   Check-in History
                 </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <Link
                 to="/admin/scanner"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C8102E] px-4 text-xs font-bold text-white transition hover:bg-[#a60d26]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#C8102E] px-3 text-xs font-bold text-white transition hover:bg-[#a60d26] sm:gap-2 sm:px-4"
               >
                 <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Open Scanner</span>
+                <span className="hidden min-[380px]:inline sm:hidden">Scan</span>
+                <span className="hidden sm:inline">Open Scanner</span>
               </Link>
               {admin ? (
                 <div className="hidden text-right md:block">
@@ -162,7 +163,7 @@ export function AdminCheckInHistoryPage() {
                 type="button"
                 onClick={() => void handleLogout()}
                 disabled={isLoggingOut}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#171717] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#171717] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:opacity-60 sm:gap-2 sm:px-4"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isLoggingOut ? 'Signing Out...' : 'Logout'}</span>
@@ -171,7 +172,7 @@ export function AdminCheckInHistoryPage() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
           {/* Summary Banner */}
           <section className="flex flex-col justify-between gap-4 rounded-2xl border border-[#171717]/10 bg-white p-6 shadow-[0_10px_28px_-22px_rgba(23,23,23,0.18)] sm:flex-row sm:items-center">
             <div>
@@ -196,9 +197,9 @@ export function AdminCheckInHistoryPage() {
           </section>
 
           {/* Search & Filters */}
-          <section className="rounded-2xl border border-[#171717]/10 bg-white p-5 shadow-[0_10px_28px_-22px_rgba(23,23,23,0.18)]">
-            <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 gap-3 md:grid-cols-12">
-              <div className="md:col-span-4">
+          <section className="rounded-2xl border border-[#171717]/10 bg-white p-4 shadow-[0_10px_28px_-22px_rgba(23,23,23,0.18)] sm:p-5">
+            <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+              <div className="sm:col-span-2 lg:col-span-4">
                 <label htmlFor="checkin-search" className="sr-only">
                   Search donor or reference
                 </label>
@@ -210,12 +211,12 @@ export function AdminCheckInHistoryPage() {
                     placeholder="Donor name, REG-..., or DOH-..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] py-2 pr-3 pl-10 text-xs text-[#171717] placeholder:text-[#888888] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                    className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] py-2 pr-3 pl-10 text-base text-[#171717] placeholder:text-[#888888] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-xs"
                   />
                 </div>
               </div>
 
-              <div className="md:col-span-3">
+              <div className="lg:col-span-3">
                 <label htmlFor="checkin-slot-filter" className="sr-only">
                   Time slot filter
                 </label>
@@ -226,7 +227,7 @@ export function AdminCheckInHistoryPage() {
                     setPageIndex(0);
                     setFilters((prev) => ({ ...prev, slotId: e.target.value }));
                   }}
-                  className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 text-xs font-semibold text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 text-base font-semibold text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-xs"
                 >
                   <option value="">All Time Slots</option>
                   {(data?.slotOptions || []).map((opt) => (
@@ -237,7 +238,7 @@ export function AdminCheckInHistoryPage() {
                 </select>
               </div>
 
-              <div className="md:col-span-2">
+              <div className="lg:col-span-2">
                 <label htmlFor="checkin-method-filter" className="sr-only">
                   Check-in method filter
                 </label>
@@ -251,7 +252,7 @@ export function AdminCheckInHistoryPage() {
                       method: e.target.value as CheckInMethod | '',
                     }));
                   }}
-                  className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 text-xs font-semibold text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 text-base font-semibold text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-xs"
                 >
                   <option value="">All Methods</option>
                   <option value="QR_SCAN">QR Scan</option>
@@ -259,28 +260,30 @@ export function AdminCheckInHistoryPage() {
                 </select>
               </div>
 
-              <div className="md:col-span-3 flex gap-2">
+              <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row lg:col-span-3">
                 <input
                   type="text"
                   placeholder="Staff email/name"
                   aria-label="Staff email or name filter"
                   value={staffInput}
                   onChange={(e) => setStaffInput(e.target.value)}
-                  className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 text-xs text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 text-base text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-xs"
                 />
-                <button
-                  type="submit"
-                  className="min-h-11 rounded-xl bg-[#171717] px-4 text-xs font-bold text-white hover:bg-[#C8102E]"
-                >
-                  Filter
-                </button>
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="min-h-11 rounded-xl border border-[#171717]/15 px-3 text-xs font-bold text-[#171717]"
-                >
-                  Reset
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    className="min-h-11 flex-1 rounded-xl bg-[#171717] px-4 text-xs font-bold text-white hover:bg-[#C8102E] sm:flex-none"
+                  >
+                    Filter
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="min-h-11 flex-1 rounded-xl border border-[#171717]/15 px-3 text-xs font-bold text-[#171717] sm:flex-none"
+                  >
+                    Reset
+                  </button>
+                </div>
               </div>
             </form>
           </section>
@@ -391,7 +394,7 @@ export function AdminCheckInHistoryPage() {
                 </div>
 
                 {totalPages > 1 ? (
-                  <div className="flex items-center justify-between border-t border-[#171717]/8 px-6 py-3.5 text-xs text-[#666666]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#171717]/8 px-4 py-3.5 text-xs text-[#666666] sm:px-6">
                     <span>
                       Page {pageIndex + 1} of {totalPages} ({data?.totalItems} matching)
                     </span>

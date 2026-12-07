@@ -95,13 +95,13 @@ export function TicketRedeemPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-b from-[#051510] via-[#072019] to-[#04120D] text-[#FAF9F7]">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-gradient-to-b from-[#051510] via-[#072019] to-[#04120D] text-[#FAF9F7]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-emerald-400/12 blur-[120px]"
       />
 
-      <header className="relative z-10 border-b border-emerald-200/10 bg-[#071D16]/70 backdrop-blur-md">
+      <header className="relative z-10 border-b border-emerald-200/10 bg-[#071D16]/70 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-200/20 bg-white/95 p-1.5 shadow-sm">
@@ -132,7 +132,7 @@ export function TicketRedeemPage() {
         </div>
       </header>
 
-      <section className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+      <section className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-12">
         {!code ? (
           <div
             role="alert"
@@ -242,7 +242,7 @@ export function TicketRedeemPage() {
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="name@example.com"
-                  className="mt-2 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-white px-4 py-2.5 text-sm text-[#171717] placeholder:text-[#999999] focus:border-[#0E4A3A] focus:outline-none"
+                  className="mt-2 block min-h-12 w-full rounded-xl border border-[#171717]/15 bg-white px-4 py-2.5 text-base text-[#171717] placeholder:text-[#999999] focus:border-[#0E4A3A] focus:outline-none sm:min-h-11 sm:text-sm"
                 />
               </div>
 

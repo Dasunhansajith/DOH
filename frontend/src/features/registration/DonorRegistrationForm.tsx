@@ -255,7 +255,7 @@ export function DonorRegistrationForm() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-3xl border border-[#171717]/8 bg-white p-7 shadow-[0_14px_40px_-24px_rgba(23,23,23,0.12)] sm:p-10"
+        className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-[0_14px_40px_-24px_rgba(23,23,23,0.12)] sm:p-10"
       >
         <div className="flex flex-col items-start gap-6">
           <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C8102E]/10 text-[#C8102E]">
@@ -281,7 +281,7 @@ export function DonorRegistrationForm() {
           </div>
 
           {/* Digital Donor QR Pass */}
-          <div className="w-full rounded-2xl border border-[#171717]/10 bg-[#FAF9F7] p-5 sm:p-6">
+          <div className="w-full rounded-2xl border border-[#171717]/10 bg-[#FAF9F7] p-4 sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className="mx-auto shrink-0 rounded-2xl border border-[#171717]/10 bg-white p-3 shadow-xs sm:mx-0">
                 <img
@@ -289,11 +289,11 @@ export function DonorRegistrationForm() {
                   alt="Drops of Hope 2027 Donor QR Pass"
                   width={176}
                   height={176}
-                  className="h-44 w-44 object-contain"
+                  className="h-40 w-40 max-w-full object-contain min-[360px]:h-44 min-[360px]:w-44"
                 />
               </div>
 
-              <div className="flex flex-1 flex-col justify-between gap-4">
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <QrCode className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
@@ -315,7 +315,7 @@ export function DonorRegistrationForm() {
                     <span className="font-bold tracking-[0.16em] text-[#666666] uppercase">
                       TICKET ID
                     </span>
-                    <span className="font-mono font-semibold text-[#171717]">
+                    <span className="font-mono font-semibold break-all text-[#171717]">
                       {submittedResult.ticketId}
                     </span>
                   </div>
@@ -350,7 +350,7 @@ export function DonorRegistrationForm() {
               <span className="text-[11px] font-bold tracking-[0.18em] text-[#666666] uppercase">
                 REFERENCE ID
               </span>
-              <span className="font-mono text-xs font-semibold text-[#171717]">
+              <span className="font-mono text-xs font-semibold break-all text-[#171717]">
                 {submittedResult.registrationId}
               </span>
             </div>
@@ -449,11 +449,22 @@ export function DonorRegistrationForm() {
           <div className="flex w-full flex-col gap-3 border-t border-[#171717]/8 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <Link
               to="/"
-              className={cn(buttonBaseClass, buttonVariants.secondary, buttonSizes.md)}
+              className={cn(
+                buttonBaseClass,
+                buttonVariants.secondary,
+                buttonSizes.md,
+                'w-full justify-center sm:w-auto',
+              )}
             >
               Back to Home
             </Link>
-            <Button type="button" variant="secondary" size="md" onClick={handleResetSuccess}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={handleResetSuccess}
+              className="w-full justify-center sm:w-auto"
+            >
               Register Another Donor
             </Button>
           </div>
@@ -492,13 +503,13 @@ export function DonorRegistrationForm() {
         {/* Live Interactive Stepper Pills */}
         <div
           aria-label="Form completion progress"
-          className="mt-5 grid grid-cols-3 gap-2 border-t border-[#171717]/8 pt-4"
+          className="mt-5 grid grid-cols-3 gap-1.5 border-t border-[#171717]/8 pt-4 sm:gap-2"
         >
           {stepProgress.map((step) => (
             <div
               key={step.id}
               className={cn(
-                'flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-200',
+                'flex min-w-0 items-center gap-1.5 rounded-xl border px-2 py-2 text-[11px] font-semibold transition-all duration-200 sm:gap-2 sm:px-3 sm:text-xs',
                 step.ready
                   ? 'border-[#C8102E]/25 bg-[#C8102E]/[0.06] text-[#C8102E]'
                   : 'border-[#171717]/8 bg-[#FAF9F7] text-[#666666]',

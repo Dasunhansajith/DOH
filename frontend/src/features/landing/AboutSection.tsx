@@ -208,7 +208,7 @@ export function AboutSection() {
             {IMPACT_STATS.map((stat, index) => (
               <div
                 key={stat.id}
-                className="stat-item py-5 first:pt-0 last:pb-0 sm:px-8 sm:py-1 sm:first:pl-0 sm:last:pr-0 lg:px-10"
+                className="stat-item py-5 first:pt-0 last:pb-0 sm:px-5 sm:py-1 sm:first:pl-0 sm:last:pr-0 lg:px-10"
               >
                 <dd className="font-display text-4xl leading-none font-extrabold tracking-[-0.03em] text-[#171717] tabular-nums sm:text-5xl lg:text-[3.35rem]">
                   <span

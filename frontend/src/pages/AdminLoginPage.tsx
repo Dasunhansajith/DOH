@@ -81,7 +81,7 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#FAF9F7] text-[#171717]">
+    <div className="relative flex min-h-dvh flex-col justify-between overflow-x-clip bg-[#FAF9F7] text-[#171717]">
       {/* Subtle architectural accent background */}
       <div
         aria-hidden="true"
@@ -93,7 +93,7 @@ export function AdminLoginPage() {
       />
 
       {/* Minimal Header */}
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
         <Link
           to="/"
           className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#171717]/12 bg-white px-4 py-2 text-xs font-semibold text-[#171717] shadow-2xs transition hover:border-[#C8102E]/35 hover:text-[#C8102E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
@@ -117,7 +117,7 @@ export function AdminLoginPage() {
           className="w-full max-w-md overflow-hidden rounded-[28px] border border-[#171717]/10 bg-white shadow-[0_24px_64px_-28px_rgba(23,23,23,0.16)]"
         >
           {/* Card Brand Strip */}
-          <div className="border-b border-[#171717]/8 bg-[#FFFFFF] px-7 pt-8 pb-6 sm:px-9">
+          <div className="border-b border-[#171717]/8 bg-[#FFFFFF] px-5 pt-7 pb-5 sm:px-9 sm:pt-8 sm:pb-6">
             <div className="flex items-center gap-3.5">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#171717]/10 bg-[#FAF9F7] p-2">
                 <img
@@ -148,7 +148,7 @@ export function AdminLoginPage() {
           </div>
 
           {/* Login Form */}
-          <form onSubmit={handleSubmit} noValidate className="space-y-5 px-7 py-7 sm:px-9">
+          <form onSubmit={handleSubmit} noValidate className="space-y-5 px-5 py-6 sm:px-9 sm:py-7">
             <div>
               <label
                 htmlFor="admin-email"
@@ -166,7 +166,7 @@ export function AdminLoginPage() {
                 placeholder="organizer@sliit.lk"
                 disabled={isSubmitting}
                 className={cn(
-                  'mt-2 block min-h-12 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-4 py-2.5 text-sm text-[#171717] placeholder:text-[#999999] transition focus:border-[#C8102E] focus:bg-white focus:outline-none',
+                  'mt-2 block min-h-12 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-4 py-2.5 text-base text-[#171717] placeholder:text-[#999999] transition focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-sm',
                 )}
               />
             </div>
@@ -188,7 +188,7 @@ export function AdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   disabled={isSubmitting}
-                  className="block min-h-12 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] py-2.5 pr-12 pl-4 text-sm text-[#171717] placeholder:text-[#999999] transition focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="block min-h-12 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] py-2.5 pr-12 pl-4 text-base text-[#171717] placeholder:text-[#999999] transition focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-sm"
                 />
                 <button
                   type="button"
@@ -240,7 +240,7 @@ export function AdminLoginPage() {
         </motion.div>
       </main>
 
-      <footer className="relative z-10 px-4 py-5 text-center text-xs text-[#666666]">
+      <footer className="relative z-10 px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-xs text-[#666666]">
         Drops of Hope 2027 &middot; Organized by Faculty of Computing Student Community (SLIIT)
       </footer>
     </div>

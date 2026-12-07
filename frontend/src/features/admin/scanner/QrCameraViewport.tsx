@@ -260,8 +260,8 @@ export function QrCameraViewport({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-[#171717]/15 bg-[#171717] shadow-inner sm:aspect-video">
+    <div className="space-y-3.5 sm:space-y-4">
+      <div className="relative aspect-[3/4] min-h-[250px] max-h-[58dvh] w-full overflow-hidden rounded-2xl border border-[#171717]/15 bg-[#171717] shadow-inner min-[480px]:aspect-[4/3] sm:aspect-video sm:max-h-none sm:rounded-3xl">
         <video
           ref={videoRef}
           autoPlay
@@ -276,28 +276,28 @@ export function QrCameraViewport({
 
         {/* Scanning Reticle */}
         {cameraActive ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-            <div className="relative h-48 w-48 rounded-2xl border-2 border-white/40 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)] sm:h-56 sm:w-56">
-              <span className="absolute -top-0.5 -left-0.5 h-7 w-7 rounded-tl-xl border-t-4 border-l-4 border-[#C8102E]" />
-              <span className="absolute -top-0.5 -right-0.5 h-7 w-7 rounded-tr-xl border-t-4 border-r-4 border-[#C8102E]" />
-              <span className="absolute -bottom-0.5 -left-0.5 h-7 w-7 rounded-bl-xl border-b-4 border-l-4 border-[#C8102E]" />
-              <span className="absolute -right-0.5 -bottom-0.5 h-7 w-7 rounded-br-xl border-r-4 border-b-4 border-[#C8102E]" />
-              <div className="absolute inset-x-3 top-1/2 -translate-y-1/2 text-center">
-                <span className="rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold tracking-wider text-white uppercase">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 sm:p-6">
+            <div className="relative h-40 w-40 rounded-2xl border-2 border-white/40 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)] min-[375px]:h-48 min-[375px]:w-48 sm:h-56 sm:w-56">
+              <span className="absolute -top-0.5 -left-0.5 h-6 w-6 rounded-tl-xl border-t-4 border-l-4 border-[#C8102E] sm:h-7 sm:w-7" />
+              <span className="absolute -top-0.5 -right-0.5 h-6 w-6 rounded-tr-xl border-t-4 border-r-4 border-[#C8102E] sm:h-7 sm:w-7" />
+              <span className="absolute -bottom-0.5 -left-0.5 h-6 w-6 rounded-bl-xl border-b-4 border-l-4 border-[#C8102E] sm:h-7 sm:w-7" />
+              <span className="absolute -right-0.5 -bottom-0.5 h-6 w-6 rounded-br-xl border-r-4 border-b-4 border-[#C8102E] sm:h-7 sm:w-7" />
+              <div className="absolute inset-x-2 top-1/2 -translate-y-1/2 text-center sm:inset-x-3">
+                <span className="inline-block rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold tracking-wider text-white uppercase sm:px-3 sm:text-[11px]">
                   {paused ? 'Scan Paused' : 'Align QR Ticket'}
                 </span>
               </div>
             </div>
           </div>
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
-              <Camera className="h-7 w-7 text-[#FCA5A5]" aria-hidden="true" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center text-white sm:p-6">
+            <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-white/10 sm:h-14 sm:w-14">
+              <Camera className="h-6 w-6 text-[#FCA5A5] sm:h-7 sm:w-7" aria-hidden="true" />
             </div>
             <div>
               <p className="font-display text-base font-extrabold">Camera Ready</p>
               <p className="mt-1 max-w-sm text-xs text-neutral-300">
-                Click <strong>Start Camera</strong> to request permission and begin scanning donor
+                Tap <strong>Start Camera</strong> to request permission and begin scanning donor
                 QR passes, or use Manual Ticket Entry below.
               </p>
             </div>
@@ -314,13 +314,13 @@ export function QrCameraViewport({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-2.5">
+      <div className="grid grid-cols-2 gap-2.5 pb-1 sm:flex sm:flex-wrap sm:pb-0">
         {!cameraActive ? (
           <button
             type="button"
             disabled={starting}
             onClick={() => void startCameraStream()}
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#C8102E] px-5 text-sm font-bold text-white shadow-xs transition hover:bg-[#a60d26] disabled:opacity-55 sm:flex-none"
+            className="col-span-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#C8102E] px-5 text-sm font-bold text-white shadow-xs transition hover:bg-[#a60d26] disabled:opacity-55 sm:w-auto sm:flex-none"
           >
             <Camera className="h-4 w-4" aria-hidden="true" />
             <span>{starting ? 'Starting Camera...' : 'Start Camera'}</span>
@@ -330,22 +330,14 @@ export function QrCameraViewport({
             <button
               type="button"
               onClick={() => stopTracks(true)}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#171717] px-4 text-xs font-bold text-white transition hover:bg-[#C8102E]"
+              className={cn(
+                'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#171717] px-4 text-xs font-bold text-white transition hover:bg-[#C8102E]',
+                devices.length <= 1 && !paused && 'col-span-1',
+              )}
             >
-              <CameraOff className="h-4 w-4" aria-hidden="true" />
+              <CameraOff className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Stop Camera</span>
             </button>
-
-            {paused ? (
-              <button
-                type="button"
-                onClick={onScanAgain}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#C8102E] px-4 text-xs font-bold text-white transition hover:bg-[#a60d26]"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Scan Again</span>
-              </button>
-            ) : null}
 
             {devices.length > 1 ? (
               <button
@@ -353,14 +345,30 @@ export function QrCameraViewport({
                 onClick={() => void handleSwitchCamera()}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#171717]/15 bg-white px-4 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/40 hover:text-[#C8102E]"
               >
-                <SwitchCamera className="h-4 w-4" aria-hidden="true" />
+                <SwitchCamera className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Switch Camera</span>
               </button>
             ) : null}
 
+            {paused ? (
+              <button
+                type="button"
+                onClick={onScanAgain}
+                className="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#C8102E] px-4 text-xs font-bold text-white transition hover:bg-[#a60d26] sm:col-span-1"
+              >
+                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Scan Again</span>
+              </button>
+            ) : null}
+
             {!paused ? (
-              <span className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 text-xs font-bold text-emerald-700">
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              <span
+                className={cn(
+                  'inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 text-xs font-bold text-emerald-700',
+                  devices.length > 1 ? 'col-span-2 sm:col-span-1' : 'col-span-1',
+                )}
+              >
+                <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
                 <span>Listening...</span>
               </span>
             ) : null}

@@ -140,7 +140,7 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#FAF9F7] text-[#171717]">
+    <div className="flex min-h-dvh bg-[#FAF9F7] text-[#171717]">
       <AdminSidebar
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -148,33 +148,34 @@ export function AdminDashboardPage() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#171717]/8 bg-white/95 backdrop-blur-md">
-          <div className="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 border-b border-[#171717]/8 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2.5 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#171717]/12 bg-white text-[#171717] transition hover:border-[#C8102E]/40 lg:hidden"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#171717]/12 bg-white text-[#171717] transition hover:border-[#C8102E]/40 lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
-              <div>
-                <p className="text-[11px] font-bold tracking-[0.18em] text-[#C8102E] uppercase">
+              <div className="min-w-0">
+                <p className="truncate text-[10px] font-bold tracking-[0.16em] text-[#C8102E] uppercase sm:text-[11px] sm:tracking-[0.18em]">
                   Drops of Hope 2027
                 </p>
-                <h1 className="font-display text-lg font-extrabold tracking-tight text-[#171717] sm:text-xl">
+                <h1 className="truncate font-display text-base font-extrabold tracking-tight text-[#171717] sm:text-xl">
                   Organizer Overview
                 </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => void loadDashboardData(pageIndex)}
                 disabled={overviewLoading || recentLoading}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#171717]/12 bg-white px-3.5 py-2 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/40 hover:text-[#C8102E] disabled:opacity-60 sm:px-4"
+                aria-label="Refresh overview"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#171717]/12 bg-white px-3 py-2 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/40 hover:text-[#C8102E] disabled:opacity-60 sm:px-4"
               >
                 <RefreshCw
                   className={cn(
@@ -197,7 +198,7 @@ export function AdminDashboardPage() {
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#171717] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#171717] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:opacity-60 sm:gap-2 sm:px-4"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isLoggingOut ? 'Signing Out...' : 'Logout'}</span>
@@ -207,7 +208,7 @@ export function AdminDashboardPage() {
         </header>
 
         {/* Dashboard Body */}
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-8">
           {/* Welcome & Event Overview Banner */}
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="rounded-2xl border border-[#171717]/10 bg-white p-6 shadow-[0_10px_28px_-22px_rgba(23,23,23,0.18)] lg:col-span-2">

@@ -93,10 +93,10 @@ export function ChangeTimeSlotModal({
       role="dialog"
       aria-modal="true"
       aria-label={confirmStep ? 'Confirm Time Slot Change' : 'Change Donor Time Slot'}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-4"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#171717]/10 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#171717]/8 px-6 py-4">
+      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#171717]/10 bg-white shadow-2xl">
+        <div className="flex items-center justify-between gap-2 border-b border-[#171717]/8 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <CalendarClock className="h-5 w-5 text-[#C8102E]" aria-hidden="true" />
             <div>
@@ -279,14 +279,14 @@ export function ChangeTimeSlotModal({
                   placeholder="e.g. Donor requested a later morning appointment"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 py-2 text-xs text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                  className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 py-2 text-base text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-xs"
                 />
               </div>
             </>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-[#171717]/8 px-6 py-4">
+        <div className="flex flex-col-reverse gap-2 border-t border-[#171717]/8 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5 sm:px-6">
           {confirmStep ? (
             <>
               <button

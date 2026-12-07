@@ -43,8 +43,8 @@ export function SlotDonorsDrawer({
       aria-modal="true"
       className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
     >
-      <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#171717]/8 px-6 py-4">
+      <div className="flex h-full max-h-[100dvh] w-full max-w-xl flex-col bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl">
+        <div className="flex items-center justify-between gap-2 border-b border-[#171717]/8 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <Users className="h-5 w-5 text-[#C8102E]" aria-hidden="true" />
             <div>
@@ -66,7 +66,7 @@ export function SlotDonorsDrawer({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717]/8 bg-[#FAF9F7] px-6 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717]/8 bg-[#FAF9F7] px-4 py-3 sm:px-6">
           <span className="text-xs font-semibold text-[#4A4A4A]">
             {selectedIds.length > 0
               ? `${selectedIds.length} selected`
@@ -94,7 +94,7 @@ export function SlotDonorsDrawer({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {loading ? (
             <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (

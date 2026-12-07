@@ -77,7 +77,7 @@ export function HeroSection() {
       >
         <Container>
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="hero-editorial-item font-display text-[1.75rem] leading-[1.06] font-extrabold tracking-[-0.025em] text-ink uppercase sm:text-4xl lg:text-[2.65rem] xl:text-[2.9rem]">
+            <h1 className="hero-editorial-item font-display text-[1.35rem] leading-[1.08] font-extrabold tracking-[-0.025em] text-ink uppercase min-[360px]:text-[1.65rem] sm:text-4xl lg:text-[2.65rem] xl:text-[2.9rem]">
               <span className="block">DROPS OF HOPE</span>
 
               {/* Fixed-height container guarantees zero layout shift across phrase changes */}
@@ -95,7 +95,7 @@ export function HeroSection() {
                       animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
                       exit={{ y: -16, opacity: 0, filter: 'blur(6px)' }}
                       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                      className="inline-block whitespace-nowrap"
+                      className="inline-block max-w-full whitespace-nowrap"
                     >
                       {currentPhrase}
                     </motion.span>

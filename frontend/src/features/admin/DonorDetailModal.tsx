@@ -59,13 +59,13 @@ export function DonorDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Donor details"
     >
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#171717]/10 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#171717]/8 px-6 py-4">
+      <div className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#171717]/10 bg-white shadow-2xl">
+        <div className="flex items-center justify-between gap-2 border-b border-[#171717]/8 px-5 py-4 sm:px-6">
           <div>
             <p className="text-[11px] font-bold tracking-[0.18em] text-[#C8102E] uppercase">
               Authorized Organizer View

@@ -280,7 +280,7 @@ export function SlotConfigPanel({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#171717]/8 pt-4">
+        <div className="flex flex-col-reverse gap-3 border-t border-[#171717]/8 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs font-semibold text-[#666666]">
               Registration Status:{' '}
@@ -320,7 +320,7 @@ export function SlotConfigPanel({
           <button
             type="submit"
             disabled={busyAction !== null || impactLoading}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#171717] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:opacity-50"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#171717] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:opacity-50 sm:w-auto"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -338,9 +338,9 @@ export function SlotConfigPanel({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-4"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-[#171717]/10 bg-white p-6 shadow-2xl">
+          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#171717]/10 bg-white p-5 shadow-2xl sm:p-6">
             <div className="flex items-center gap-2.5 text-[#C8102E]">
               <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
               <h3 className="font-display text-base font-extrabold text-[#171717]">
@@ -427,9 +427,9 @@ export function SlotConfigPanel({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#171717]/10 bg-white p-6 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#171717]/10 bg-white p-5 shadow-xl sm:p-6">
             <div className="flex items-center gap-2.5 text-[#C8102E]">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
               <h3 className="font-display text-base font-extrabold text-[#171717]">

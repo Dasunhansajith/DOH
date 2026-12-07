@@ -464,7 +464,7 @@ export function AdminSettingsPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#FAF9F7] text-[#171717]">
+    <div className="flex min-h-dvh bg-[#FAF9F7] text-[#171717]">
       <AdminSidebar
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -472,28 +472,28 @@ export function AdminSettingsPage() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#171717]/8 bg-white/95 backdrop-blur-md">
-          <div className="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 border-b border-[#171717]/8 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2.5 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-8">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#171717]/12 bg-white text-[#171717] transition hover:border-[#C8102E]/40 lg:hidden"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#171717]/12 bg-white text-[#171717] transition hover:border-[#C8102E]/40 lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
-              <div>
-                <p className="text-[11px] font-bold tracking-[0.18em] text-[#C8102E] uppercase">
+              <div className="min-w-0">
+                <p className="truncate text-[10px] font-bold tracking-[0.16em] text-[#C8102E] uppercase sm:text-[11px] sm:tracking-[0.18em]">
                   Drops of Hope 2027
                 </p>
-                <h1 className="font-display text-lg font-extrabold tracking-tight text-[#171717] sm:text-xl">
+                <h1 className="truncate font-display text-base font-extrabold tracking-tight text-[#171717] sm:text-xl">
                   Campaign Settings
                 </h1>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               {admin ? (
                 <div className="hidden text-right md:block">
                   <p className="text-xs font-bold text-[#171717]">{admin.fullName}</p>
@@ -505,7 +505,8 @@ export function AdminSettingsPage() {
                 type="button"
                 onClick={() => void loadSettings()}
                 disabled={loading}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#171717]/12 bg-white px-3.5 text-xs font-semibold text-[#171717] transition hover:border-[#C8102E]/40 hover:text-[#C8102E] disabled:opacity-50"
+                aria-label="Refresh settings"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#171717]/12 bg-white px-3 text-xs font-semibold text-[#171717] transition hover:border-[#C8102E]/40 hover:text-[#C8102E] disabled:opacity-50 sm:px-3.5"
               >
                 <RefreshCw
                   className={cn('h-3.5 w-3.5', loading && 'animate-spin')}
@@ -518,7 +519,7 @@ export function AdminSettingsPage() {
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#171717] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#171717] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:opacity-60 sm:gap-2 sm:px-4"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isLoggingOut ? 'Signing Out...' : 'Logout'}</span>
@@ -527,7 +528,7 @@ export function AdminSettingsPage() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-8">
           {/* Feedback Banner */}
           {feedback ? (
             <div
@@ -567,7 +568,7 @@ export function AdminSettingsPage() {
           {/* Section Navigation Pills */}
           <nav
             aria-label="Settings sections"
-            className="flex flex-wrap gap-2 rounded-2xl border border-[#171717]/10 bg-white p-2 shadow-[0_10px_28px_-22px_rgba(23,23,23,0.18)]"
+            className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[#171717]/10 bg-white p-2 shadow-[0_10px_28px_-22px_rgba(23,23,23,0.18)] sm:flex-wrap sm:gap-2"
           >
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -578,7 +579,7 @@ export function AdminSettingsPage() {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition',
+                    'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition sm:px-4',
                     selected
                       ? 'bg-[#C8102E] text-white shadow-xs'
                       : 'text-[#555555] hover:bg-[#FAF9F7] hover:text-[#171717]',
@@ -1332,9 +1333,9 @@ export function AdminSettingsPage() {
 
                     <form
                       onSubmit={(e) => void handleCreateStaff(e)}
-                      className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-12"
+                      className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12"
                     >
-                      <div className="md:col-span-3">
+                      <div className="xl:col-span-3">
                         <label
                           htmlFor="staff-name"
                           className="block text-xs font-bold text-[#171717]"
@@ -1349,11 +1350,11 @@ export function AdminSettingsPage() {
                           value={staffName}
                           onChange={(e) => setStaffName(e.target.value)}
                           placeholder="e.g. Check-in Desk A"
-                          className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3.5 text-sm text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                          className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3.5 text-base text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-sm"
                         />
                       </div>
 
-                      <div className="md:col-span-3">
+                      <div className="xl:col-span-3">
                         <label
                           htmlFor="staff-email"
                           className="block text-xs font-bold text-[#171717]"
@@ -1368,11 +1369,11 @@ export function AdminSettingsPage() {
                           value={staffEmail}
                           onChange={(e) => setStaffEmail(e.target.value)}
                           placeholder="desk1@sliit.lk"
-                          className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3.5 text-sm text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                          className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3.5 text-base text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-sm"
                         />
                       </div>
 
-                      <div className="md:col-span-2">
+                      <div className="xl:col-span-2">
                         <label
                           htmlFor="staff-role"
                           className="block text-xs font-bold text-[#171717]"
@@ -1385,14 +1386,14 @@ export function AdminSettingsPage() {
                           onChange={(e) =>
                             setStaffRole(e.target.value as 'LEAD_ADMIN' | 'CHECK_IN_STAFF')
                           }
-                          className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 text-xs font-bold text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                          className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3 text-base font-bold text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-xs"
                         >
                           <option value="CHECK_IN_STAFF">CHECK_IN_STAFF</option>
                           <option value="LEAD_ADMIN">LEAD_ADMIN</option>
                         </select>
                       </div>
 
-                      <div className="md:col-span-2">
+                      <div className="xl:col-span-2">
                         <label
                           htmlFor="staff-password"
                           className="block text-xs font-bold text-[#171717]"
@@ -1406,11 +1407,11 @@ export function AdminSettingsPage() {
                           minLength={12}
                           value={staffTempPassword}
                           onChange={(e) => setStaffTempPassword(e.target.value)}
-                          className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3.5 text-sm text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none"
+                          className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3.5 text-base text-[#171717] focus:border-[#C8102E] focus:bg-white focus:outline-none sm:text-sm"
                         />
                       </div>
 
-                      <div className="flex items-end md:col-span-2">
+                      <div className="flex items-end sm:col-span-2 xl:col-span-2">
                         <button
                           type="submit"
                           disabled={creatingStaff || staffTempPassword.length < 12}
@@ -1637,9 +1638,9 @@ export function AdminSettingsPage() {
           role="dialog"
           aria-modal="true"
           aria-label="Confirm Event Update"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-4"
         >
-          <div className="w-full max-w-md rounded-3xl border border-[#171717]/10 bg-white p-6 shadow-2xl">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#171717]/10 bg-white p-5 shadow-2xl sm:p-6">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
               <div>
@@ -1655,7 +1656,7 @@ export function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end sm:gap-3">
               <button
                 type="button"
                 disabled={savingEvent}

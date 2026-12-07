@@ -22,7 +22,7 @@ export function PageShell({ children }: PageShellProps) {
 
   if (isStandaloneTicketPass) {
     return (
-      <div className="min-h-screen bg-[#061A14] text-[#FAF9F7]">
+      <div className="min-h-dvh bg-[#061A14] text-[#FAF9F7]">
         <main id="main-content" tabIndex={-1} className="focus:outline-none">
           {children}
         </main>
@@ -32,7 +32,7 @@ export function PageShell({ children }: PageShellProps) {
 
   if (isAdminWorkspace) {
     return (
-      <div className="min-h-screen bg-[#FAF9F7] text-[#171717]">
+      <div className="min-h-dvh bg-[#FAF9F7] text-[#171717]">
         <main id="main-content" tabIndex={-1} className="focus:outline-none">
           {children}
         </main>
@@ -41,7 +41,7 @@ export function PageShell({ children }: PageShellProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-ivory text-ink">
+    <div className="flex min-h-dvh flex-col bg-ivory text-ink">
       <Navbar />
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}

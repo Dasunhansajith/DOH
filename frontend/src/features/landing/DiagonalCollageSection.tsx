@@ -287,7 +287,7 @@ export function DiagonalCollageSection() {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="relative h-[230px] w-full bg-surface sm:h-[280px] md:h-[310px] lg:h-[clamp(260px,42svh,365px)]">
+      <div className="relative h-[210px] w-full bg-surface min-[375px]:h-[235px] sm:h-[280px] md:h-[310px] lg:h-[clamp(260px,42svh,365px)]">
         {COLLAGE_COLUMNS.map((col) => (
           <div
             key={col.key}
@@ -370,7 +370,7 @@ function CenterBrandingContent() {
       />
 
       <div className="relative z-10 flex flex-col items-center">
-        <DropsOfHopeLogoSvg className="!h-auto !w-[145px] sm:!w-[195px] lg:!w-[235px]" />
+        <DropsOfHopeLogoSvg className="!h-auto !w-[122px] min-[360px]:!w-[145px] sm:!w-[195px] lg:!w-[235px]" />
         <p className="mt-2 font-display text-[10px] font-semibold tracking-[0.24em] text-ink/85 uppercase sm:text-[11px]">
           FCSC · SLIIT
         </p>

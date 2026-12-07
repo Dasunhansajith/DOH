@@ -28,9 +28,9 @@ gsap.registerPlugin(ScrollTrigger);
 function getEditorialSlotClasses(index: number, totalVisible: number): string {
   if (index < 5) {
     if (index === 0) {
-      return 'col-span-2 lg:col-span-6 lg:row-span-2 h-[220px] sm:h-[260px] lg:h-[388px]';
+      return 'col-span-2 lg:col-span-6 lg:row-span-2 h-[200px] min-[375px]:h-[220px] sm:h-[260px] lg:h-[388px]';
     }
-    return 'col-span-1 lg:col-span-3 h-[150px] sm:h-[180px] lg:h-[186px]';
+    return 'col-span-1 lg:col-span-3 h-[135px] min-[375px]:h-[150px] sm:h-[180px] lg:h-[186px]';
   }
 
   const extraIndex = index - 5;
@@ -205,7 +205,7 @@ export function OurJourneySection() {
                       onClick={() => handleSelectYear(year)}
                       onKeyDown={(e) => handleTabKeyDown(e, idx)}
                       className={cn(
-                        'relative px-3 py-1.5 font-display text-sm font-bold tracking-[0.06em] transition-colors duration-200 cursor-pointer sm:px-4 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson',
+                        'relative min-h-11 px-3 py-2 font-display text-sm font-bold tracking-[0.06em] transition-colors duration-200 cursor-pointer sm:px-4 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson',
                         isSelected ? 'text-crimson' : 'text-[#737373] hover:text-[#171717]',
                       )}
                     >
@@ -303,7 +303,7 @@ export function OurJourneySection() {
                       <button
                         type="button"
                         onClick={handleViewMore}
-                        className="inline-flex items-center gap-2 rounded-full border border-[#171717]/20 bg-surface px-5 py-2 font-display text-[11px] font-bold tracking-[0.18em] text-[#171717] uppercase transition-all duration-200 hover:border-crimson hover:bg-crimson hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#171717]/20 bg-surface px-5 py-2 font-display text-[11px] font-bold tracking-[0.18em] text-[#171717] uppercase transition-all duration-200 hover:border-crimson hover:bg-crimson hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
                       >
                         <span>{JOURNEY_COPY.viewMoreLabel}</span>
                         <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -312,7 +312,7 @@ export function OurJourneySection() {
                       <button
                         type="button"
                         onClick={handleShowLess}
-                        className="inline-flex items-center gap-2 rounded-full border border-[#171717]/20 bg-surface px-5 py-2 font-display text-[11px] font-bold tracking-[0.18em] text-[#171717] uppercase transition-all duration-200 hover:border-crimson hover:bg-crimson hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#171717]/20 bg-surface px-5 py-2 font-display text-[11px] font-bold tracking-[0.18em] text-[#171717] uppercase transition-all duration-200 hover:border-crimson hover:bg-crimson hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
                       >
                         <span>SHOW LESS</span>
                         <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />

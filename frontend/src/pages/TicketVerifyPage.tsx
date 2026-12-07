@@ -132,7 +132,7 @@ export function TicketVerifyPage() {
   }, [token]);
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-b from-[#051510] via-[#072019] to-[#04120D] text-[#FAF9F7]">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-gradient-to-b from-[#051510] via-[#072019] to-[#04120D] text-[#FAF9F7]">
       {/* Atmospheric emerald & mint ambient glows */}
       <div
         aria-hidden="true"
@@ -144,7 +144,7 @@ export function TicketVerifyPage() {
       />
 
       {/* A. Header */}
-      <header className="relative z-10 border-b border-emerald-200/10 bg-[#071D16]/70 backdrop-blur-md">
+      <header className="relative z-10 border-b border-emerald-200/10 bg-[#071D16]/70 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-200/20 bg-white/95 p-1.5 shadow-sm">
@@ -245,7 +245,7 @@ export function TicketVerifyPage() {
       </section>
 
       {/* E. Footer */}
-      <footer className="relative z-10 border-t border-emerald-200/10 bg-[#051610]/85 px-4 py-6 text-center backdrop-blur-md sm:px-6">
+      <footer className="relative z-10 border-t border-emerald-200/10 bg-[#051610]/85 px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center backdrop-blur-md sm:px-6">
         <div className="mx-auto max-w-2xl space-y-2">
           <p className="font-display text-sm font-bold tracking-wide text-[#FAF9F7]">
             Every Drop Counts. Every Life Matters.

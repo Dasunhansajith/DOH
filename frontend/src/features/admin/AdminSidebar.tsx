@@ -43,17 +43,23 @@ export function AdminSidebar({ mobileOpen, onCloseMobile }: AdminSidebarProps) {
   const visibleItems = NAV_ITEMS.filter((item) => !item.leadAdminOnly || leadAdmin);
   useEffect(() => {
     if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onCloseMobile();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mobileOpen, onCloseMobile]);
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-[#171717] px-4 py-6 text-white">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-[#171717] px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
       <div>
         <div className="flex items-center justify-between gap-3 px-2 pb-6">
           <div className="flex items-center gap-3">

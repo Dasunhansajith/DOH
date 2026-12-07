@@ -146,11 +146,11 @@ export function TimeSlotGrid({
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#171717]/8 pt-3.5">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#171717]/8 pt-3.5">
                 <button
                   type="button"
                   onClick={() => onViewDonors(slot)}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#171717]/12 bg-[#FAF9F7] px-3 py-1.5 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/35 hover:text-[#C8102E]"
+                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#171717]/12 bg-[#FAF9F7] px-3 py-1.5 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/35 hover:text-[#C8102E] sm:min-h-9 sm:flex-none"
                 >
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>View Donors ({slot.allocatedCount})</span>
@@ -160,7 +160,7 @@ export function TimeSlotGrid({
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => openEditModal(slot)}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#171717]/12 bg-white px-3 py-1.5 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/35 hover:text-[#C8102E] disabled:opacity-50"
+                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#171717]/12 bg-white px-3 py-1.5 text-xs font-bold text-[#171717] transition hover:border-[#C8102E]/35 hover:text-[#C8102E] disabled:opacity-50 sm:min-h-9 sm:flex-none"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>Edit Capacity</span>
@@ -175,11 +175,11 @@ export function TimeSlotGrid({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-4"
         >
           <form
             onSubmit={(e) => void submitCapacity(e)}
-            className="w-full max-w-md rounded-2xl border border-[#171717]/10 bg-white p-6 shadow-xl"
+            className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#171717]/10 bg-white p-5 shadow-xl sm:p-6"
           >
             <h3 className="font-display text-base font-extrabold text-[#171717]">
               Adjust Slot Capacity — {editingSlot.slotLabel}

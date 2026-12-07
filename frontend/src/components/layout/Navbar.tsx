@@ -99,7 +99,7 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 transition-all duration-300',
+        'sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-all duration-300',
         scrolled
           ? 'border-b border-border/90 bg-surface/92 shadow-[0_8px_28px_-16px_rgba(23,23,23,0.12)] backdrop-blur-md'
           : 'border-b border-border/60 bg-ivory/90 backdrop-blur-md',
@@ -172,7 +172,7 @@ export function Navbar() {
           <button
             ref={menuButtonRef}
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:border-crimson/40 hover:text-crimson lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:border-crimson/40 hover:text-crimson lg:hidden"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-primary-nav"
@@ -192,9 +192,9 @@ export function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-full z-40 overflow-hidden border-t border-border bg-surface shadow-[0_18px_36px_-14px_rgba(23,23,23,0.16)] lg:hidden"
+            className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-border bg-surface shadow-[0_18px_36px_-14px_rgba(23,23,23,0.16)] lg:hidden"
           >
-            <Container className="py-5">
+            <Container className="py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <nav className="flex flex-col gap-1" aria-label="Mobile Primary">
                 {NAV_ITEMS.map((item) => (
                   <NavLink

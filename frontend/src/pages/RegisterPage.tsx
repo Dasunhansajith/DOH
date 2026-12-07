@@ -18,7 +18,7 @@ import { useIsIntroActive } from '@/hooks/useIntroState';
  */
 function DecorativeBloodDrops() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
       <svg
         viewBox="0 0 120 160"
         className="reg-drop-float absolute top-2 right-2 h-40 w-30 text-[#C8102E]/[0.055]"
@@ -170,7 +170,7 @@ export function RegisterPage() {
 
                 <h1
                   id="register-page-heading"
-                  className="reg-brand-reveal mt-3 font-display text-3xl leading-[1.01] font-extrabold tracking-[-0.03em] text-[#171717] uppercase sm:text-4xl lg:text-[2.75rem]"
+                  className="reg-brand-reveal mt-3 font-display text-[1.65rem] leading-[1.03] font-extrabold tracking-[-0.03em] text-[#171717] uppercase min-[360px]:text-3xl sm:text-4xl lg:text-[2.75rem]"
                 >
                   <span className="block">BE THE REASON</span>
                   <span className="mt-1 block text-[#C8102E]">SOMEONE SMILES AGAIN.</span>

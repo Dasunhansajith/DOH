@@ -292,7 +292,7 @@ export function EventDetailsSection() {
         {/* Living ECG Heartbeat Centerpiece */}
         <div
           aria-hidden="true"
-          className="relative my-7 w-full sm:my-9 lg:my-8"
+          className="relative my-7 w-full overflow-x-clip sm:my-9 lg:my-8"
         >
           {/* Subtle quiet monitor grid reference line */}
           <div className="pointer-events-none absolute inset-x-0 top-[55%] h-px bg-white/[0.05]" />
@@ -396,7 +396,7 @@ export function EventDetailsSection() {
         </p>
 
         {/* Bottom Bar: Countdown + Register Now CTA */}
-        <div className="pulse-footer-reveal mt-6 flex flex-col items-start justify-between gap-6 border-t border-white/12 pt-6 sm:flex-row sm:items-end">
+        <div className="pulse-footer-reveal mt-6 flex flex-col items-stretch justify-between gap-6 border-t border-white/12 pt-6 sm:flex-row sm:items-end">
           <div>
             <p className="text-[11px] font-bold tracking-[0.24em] text-[#E11D48] uppercase">
               COUNTDOWN TO HOPE
@@ -405,7 +405,7 @@ export function EventDetailsSection() {
             {countdown.status === 'active' ? (
               <div
                 aria-live="polite"
-                className="mt-3 flex flex-wrap items-baseline gap-6 sm:gap-9"
+                className="mt-3 grid grid-cols-4 gap-2.5 sm:flex sm:flex-wrap sm:items-baseline sm:gap-9"
               >
                 {[
                   { unit: 'DAYS', value: String(countdown.days).padStart(2, '0') },
@@ -414,10 +414,10 @@ export function EventDetailsSection() {
                   { unit: 'SECONDS', value: padTwo(countdown.seconds) },
                 ].map((segment) => (
                   <div key={segment.unit}>
-                    <p className="font-display text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl">
+                    <p className="font-display text-2xl font-bold tracking-tight text-white tabular-nums min-[360px]:text-3xl sm:text-4xl">
                       {segment.value}
                     </p>
-                    <p className="mt-0.5 text-[10px] font-semibold tracking-[0.22em] text-[#B4B4B8] uppercase">
+                    <p className="mt-0.5 text-[9px] font-semibold tracking-[0.14em] text-[#B4B4B8] uppercase min-[360px]:text-[10px] sm:tracking-[0.22em]">
                       {segment.unit}
                     </p>
                   </div>
@@ -440,7 +440,7 @@ export function EventDetailsSection() {
               buttonBaseClass,
               buttonVariants.primary,
               buttonSizes.lg,
-              'group px-8 font-semibold shadow-[0_14px_34px_-12px_rgba(200,16,46,0.6)] transition-all duration-200 hover:bg-[#E11D48] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]',
+              'group w-full justify-center px-8 font-semibold shadow-[0_14px_34px_-12px_rgba(200,16,46,0.6)] transition-all duration-200 hover:bg-[#E11D48] sm:w-auto focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]',
             )}
           >
             <span>Register Now</span>

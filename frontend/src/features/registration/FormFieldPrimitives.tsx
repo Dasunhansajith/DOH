@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn';
 
 export function getFieldControlClasses(hasError: boolean, hasLeadingIcon = false): string {
   return cn(
-    'w-full rounded-xl border py-3 pr-4 text-sm font-medium text-[#171717] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition-all duration-200',
+    'min-h-12 w-full rounded-xl border py-3 pr-4 text-base font-medium text-[#171717] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition-all duration-200 sm:min-h-11 sm:text-sm',
     hasLeadingIcon ? 'pl-10' : 'pl-4',
     hasError
       ? 'border-[#C8102E] bg-[#C8102E]/[0.03] focus:bg-white focus:border-[#C8102E] focus:ring-4 focus:ring-[#C8102E]/10'

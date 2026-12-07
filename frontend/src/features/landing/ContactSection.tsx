@@ -132,15 +132,15 @@ export function ContactSection() {
                     href={`mailto:${effectiveEmail}`}
                     className="group flex items-center justify-between gap-4 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8102E]"
                   >
-                    <div className="flex items-start gap-4 sm:gap-5">
+                    <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:gap-5">
                       <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#171717]/12 bg-white text-[#C8102E] transition-colors duration-200 group-hover:border-[#C8102E] group-hover:bg-[#C8102E] group-hover:text-white">
                         <Mail className="h-4.5 w-4.5" aria-hidden="true" />
                       </span>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-bold tracking-[0.22em] text-[#737373] uppercase">
                           EMAIL US
                         </p>
-                        <p className="relative mt-1.5 inline-block font-display text-lg font-semibold text-[#171717] transition-colors group-hover:text-[#C8102E] sm:text-xl">
+                        <p className="relative mt-1.5 inline-block max-w-full font-display text-base font-semibold break-all text-[#171717] transition-colors group-hover:text-[#C8102E] min-[375px]:text-lg sm:text-xl sm:break-normal">
                           <span>{effectiveEmail}</span>
                           <span
                             aria-hidden="true"
@@ -183,11 +183,11 @@ export function ContactSection() {
                     href={`tel:${effectivePhone.replace(/\s+/g, '')}`}
                     className="group flex items-center justify-between gap-4 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8102E]"
                   >
-                    <div className="flex items-start gap-4 sm:gap-5">
+                    <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:gap-5">
                       <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#171717]/12 bg-white text-[#C8102E] transition-colors duration-200 group-hover:border-[#C8102E] group-hover:bg-[#C8102E] group-hover:text-white">
                         <Phone className="h-4.5 w-4.5" aria-hidden="true" />
                       </span>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-bold tracking-[0.22em] text-[#737373] uppercase">
                           CAMPAIGN HOTLINE
                         </p>
@@ -270,11 +270,11 @@ export function ContactSection() {
                   to="/register"
                   className="group flex items-center justify-between gap-4 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8102E]"
                 >
-                  <div className="flex items-start gap-4 sm:gap-5">
+                  <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:gap-5">
                     <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C8102E]/25 bg-[#C8102E] text-white transition-transform duration-200 group-hover:scale-105">
                       <HandHeart className="h-4.5 w-4.5" aria-hidden="true" />
                     </span>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <p className="text-[11px] font-bold tracking-[0.22em] text-[#C8102E] uppercase">
                         BE PART OF THE CAMPAIGN
                       </p>

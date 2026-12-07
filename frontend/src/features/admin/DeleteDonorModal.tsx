@@ -117,11 +117,11 @@ export function DeleteDonorModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-donor-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-4"
     >
-      <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-[#171717]/12 bg-white shadow-2xl">
+      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-[#171717]/12 bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#171717]/8 px-6 py-4">
+        <div className="flex items-center justify-between gap-2 border-b border-[#171717]/8 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#C8102E]/10 text-[#C8102E]">
               {successResult ? (
@@ -309,7 +309,7 @@ export function DeleteDonorModal({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Confirm with your admin password"
-                className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#888888] focus:border-[#C8102E] focus:bg-white focus:outline-none disabled:opacity-60"
+                className="block min-h-11 w-full rounded-xl border border-[#171717]/15 bg-[#FAF9F7] px-3.5 py-2.5 text-base text-[#171717] placeholder:text-[#888888] focus:border-[#C8102E] focus:bg-white focus:outline-none disabled:opacity-60 sm:text-sm"
               />
             </div>
 

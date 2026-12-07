@@ -33,10 +33,10 @@ export function NotificationConfirmModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-4"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#171717]/10 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#171717]/8 px-6 py-4">
+      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#171717]/10 bg-white shadow-2xl">
+        <div className="flex items-center justify-between gap-2 border-b border-[#171717]/8 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             {isEmail ? (
               <Mail className="h-5 w-5 text-[#C8102E]" aria-hidden="true" />
@@ -148,7 +148,7 @@ export function NotificationConfirmModal({
           ) : null}
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-[#171717]/8 px-6 py-4">
+        <div className="flex flex-col-reverse gap-2 border-t border-[#171717]/8 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5 sm:px-6">
           <button
             type="button"
             onClick={onClose}

@@ -62,7 +62,7 @@ export function Footer() {
           className="pointer-events-none absolute -top-24 right-0 h-72 w-96 rounded-full bg-[radial-gradient(circle,rgba(200,16,46,0.14)_0%,transparent_70%)] blur-2xl"
         />
 
-        <Container className="relative z-10 py-14 sm:py-16 lg:py-20">
+        <Container className="relative z-10 py-14 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:py-16 lg:py-20">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
             {/* Left Identity & Statement Column */}
             <div className="lg:col-span-6">
@@ -164,10 +164,10 @@ export function Footer() {
                   {officialEmail ? (
                     <a
                       href={`mailto:${officialEmail}`}
-                      className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+                      className="inline-flex max-w-full items-center gap-1.5 break-all transition-colors hover:text-white sm:break-normal"
                     >
                       <span>{officialEmail}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#C8102E]" aria-hidden="true" />
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#C8102E]" aria-hidden="true" />
                     </a>
                   ) : (
                     <p className="text-xs leading-relaxed text-[#A1A1AA]">
