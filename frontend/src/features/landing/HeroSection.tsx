@@ -7,6 +7,7 @@ import { buttonBaseClass, buttonSizes, buttonVariants } from '@/components/commo
 import { Container } from '@/components/common/Container';
 import { HERO_PHRASE_INTERVAL_MS, HERO_ROTATING_PHRASES } from '@/data/collageConfig';
 import { DiagonalCollageSection } from '@/features/landing/DiagonalCollageSection';
+import { SliitCampusLineArt } from '@/features/landing/SliitCampusLineArt';
 import { useGsapContext } from '@/hooks/useGsapContext';
 import { useIsIntroActive } from '@/hooks/useIntroState';
 import { cn } from '@/utils/cn';
@@ -45,11 +46,11 @@ export function HeroSection() {
     return () => window.clearInterval(timerId);
   }, [isIntroActive, prefersReducedMotion, isTabHidden]);
 
-  // Subtle initial editorial reveal of the headline band when preloader completes
+  // Subtle initial editorial reveal of the headline band and campus skyline line art
   useGsapContext(
     heroBandRef,
     () => {
-      if (isIntroActive) return;
+      if (isIntroActive || !heroBandRef.current) return;
 
       gsap.from('.hero-editorial-item', {
         y: 18,
@@ -58,6 +59,26 @@ export function HeroSection() {
         stagger: 0.09,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
+      });
+
+      const sketchPaths = heroBandRef.current.querySelectorAll<SVGGeometryElement>('.sliit-sketch-line');
+      sketchPaths.forEach((path, index) => {
+        if (typeof path.getTotalLength !== 'function') return;
+        const length = path.getTotalLength();
+        if (!Number.isFinite(length) || length <= 0) return;
+
+        gsap.fromTo(
+          path,
+          { strokeDasharray: length, strokeDashoffset: length, opacity: 0 },
+          {
+            strokeDashoffset: 0,
+            opacity: 1,
+            duration: 1.25,
+            delay: Math.min(0.35, index * 0.015),
+            ease: 'power2.out',
+            clearProps: 'strokeDasharray,strokeDashoffset,opacity',
+          },
+        );
       });
     },
     [isIntroActive],
@@ -70,12 +91,14 @@ export function HeroSection() {
       {/* Panoramic Diagonal Photographic Collage (flush beneath Navbar) */}
       <DiagonalCollageSection />
 
-      {/* Clean White Editorial Hero Headline Band */}
+      {/* Clean White Editorial Hero Headline Band with Subtle SLIIT Campus Line Art */}
       <div
         ref={heroBandRef}
-        className="flex flex-1 items-center border-b border-border/70 bg-surface py-5 sm:py-7 lg:py-6"
+        className="relative flex flex-1 items-center overflow-hidden border-b border-border/70 bg-surface py-6 sm:py-8 lg:py-7"
       >
-        <Container>
+        <SliitCampusLineArt />
+
+        <Container className="relative z-10">
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="hero-editorial-item font-display text-[1.35rem] leading-[1.08] font-extrabold tracking-[-0.025em] text-ink uppercase min-[360px]:text-[1.65rem] sm:text-4xl lg:text-[2.65rem] xl:text-[2.9rem]">
               <span className="block">DROPS OF HOPE</span>

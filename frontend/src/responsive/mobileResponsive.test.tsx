@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HeroSection } from '@/features/landing/HeroSection';
 import { Navbar } from '@/components/layout/Navbar';
 import { AdminSidebar } from '@/features/admin/AdminSidebar';
 import { FormFieldShell, getFieldControlClasses } from '@/features/registration/FormFieldPrimitives';
@@ -82,6 +83,18 @@ describe('Mobile-first responsive navigation and form primitives', () => {
     );
 
     expect(screen.getByLabelText(/full name/i)).toHaveClass('text-base', 'min-h-12');
+  });
+
+  it('renders subtle SLIIT campus line art behind Hero headline band without blocking content', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <HeroSection />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: /drops of hope/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /register to donate/i })).toBeInTheDocument();
+    expect(document.querySelectorAll('.sliit-sketch-line').length).toBeGreaterThan(10);
   });
 });
 
