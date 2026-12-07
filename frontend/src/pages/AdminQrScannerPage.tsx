@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -25,6 +25,7 @@ import {
   type CheckInMethod,
 } from '@/features/admin/checkInApi';
 import { QrCameraViewport } from '@/features/admin/scanner/QrCameraViewport';
+import { parseQrTicketInput } from '@/features/admin/scanner/qrTokenParser';
 
 function formatTimestamp(iso: string | null): string {
   if (!iso) return '—';
@@ -50,6 +51,9 @@ export function AdminQrScannerPage() {
   const [verifiedDonor, setVerifiedDonor] = useState<AdminTicketScanVerifyResult | null>(null);
   const [activeMethod, setActiveMethod] = useState<CheckInMethod>('QR_SCAN');
 
+  const verifyingRef = useRef(false);
+  const confirmingRef = useRef(false);
+
   const [manualInput, setManualInput] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [checkInError, setCheckInError] = useState<string | null>(null);
@@ -69,25 +73,35 @@ export function AdminQrScannerPage() {
 
   const runVerification = useCallback(
     async (rawValue: string, method: CheckInMethod) => {
-      if (verifying) return;
+      if (verifyingRef.current) return;
+
+      const parsed = parseQrTicketInput(rawValue);
       setScannerPaused(true);
-      setVerifying(true);
       setVerifyError(null);
       setCheckInError(null);
       setCheckedInResult(null);
       setVerifiedDonor(null);
       setActiveMethod(method);
 
+      if (!parsed.valid) {
+        setVerifyError(parsed.message);
+        return;
+      }
+
+      verifyingRef.current = true;
+      setVerifying(true);
+
       try {
-        const result = await verifyAdminQrTicket(rawValue);
+        const result = await verifyAdminQrTicket(parsed.submitValue);
         setVerifiedDonor(result);
       } catch (err) {
         handleApiError(err, setVerifyError, 'Unable to verify this QR ticket.');
       } finally {
+        verifyingRef.current = false;
         setVerifying(false);
       }
     },
-    [verifying, handleApiError],
+    [handleApiError],
   );
 
   const handleCameraDetected = useCallback(
@@ -107,7 +121,8 @@ export function AdminQrScannerPage() {
   };
 
   const handleConfirmCheckIn = async () => {
-    if (!verifiedDonor || confirming) return;
+    if (!verifiedDonor || confirmingRef.current) return;
+    confirmingRef.current = true;
     setConfirming(true);
     setCheckInError(null);
     try {
@@ -147,6 +162,7 @@ export function AdminQrScannerPage() {
       }
       handleApiError(err, setCheckInError, 'Unable to confirm donor check-in.');
     } finally {
+      confirmingRef.current = false;
       setConfirming(false);
     }
   };
