@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
@@ -16,6 +16,7 @@ import { cn } from '@/utils/cn';
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const prefersReducedMotion = useReducedMotion();
   const { admin, status, signIn } = useAdminAuth();
 
@@ -25,11 +26,32 @@ export function AdminLoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const resolvePostLoginRoute = (profile: typeof admin): string => {
+    const requestedFrom =
+      typeof (location.state as { from?: unknown } | null)?.from === 'string'
+        ? ((location.state as { from: string }).from)
+        : null;
+    if (isLeadAdminRole(profile)) {
+      if (
+        requestedFrom &&
+        requestedFrom.startsWith('/admin/') &&
+        requestedFrom !== '/admin/login'
+      ) {
+        return requestedFrom;
+      }
+      return '/admin/dashboard';
+    }
+    if (requestedFrom === '/admin/scanner' || requestedFrom === '/admin/check-ins') {
+      return requestedFrom;
+    }
+    return '/admin/scanner';
+  };
+
   useEffect(() => {
     if (status === 'authenticated') {
-      navigate(isLeadAdminRole(admin) ? '/admin/dashboard' : '/admin/scanner', { replace: true });
+      navigate(resolvePostLoginRoute(admin), { replace: true });
     }
-  }, [status, admin, navigate]);
+  }, [status, admin, navigate, location.state]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,7 +66,7 @@ export function AdminLoginPage() {
     try {
       const profile = await signIn(trimmedEmail, password);
       setPassword('');
-      navigate(isLeadAdminRole(profile) ? '/admin/dashboard' : '/admin/scanner', {
+      navigate(resolvePostLoginRoute(profile), {
         replace: true,
       });
     } catch (err) {

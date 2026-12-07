@@ -22,8 +22,22 @@ export interface PublicEventInfo {
   countdownTargetIso: string | null;
 }
 
+function isLoopbackHost(hostname: string): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
 function resolvePublicApiBaseUrl(): string {
-  return (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081').trim().replace(/\/+$/, '');
+  const configured = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081')
+    .trim()
+    .replace(/\/+$/, '');
+  const parsed = new URL(
+    configured,
+    typeof window !== 'undefined' ? window.location.origin : 'https://localhost',
+  );
+  if (import.meta.env.PROD && parsed.protocol !== 'https:' && !isLoopbackHost(parsed.hostname)) {
+    throw new Error('Secure HTTPS connection is required for campaign API access in production.');
+  }
+  return parsed.toString().replace(/\/+$/, '');
 }
 
 export async function fetchPublicEventInfo(signal?: AbortSignal): Promise<PublicEventInfo> {

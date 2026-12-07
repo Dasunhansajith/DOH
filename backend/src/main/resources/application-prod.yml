@@ -1,7 +1,26 @@
 # Production profile (`SPRING_PROFILES_ACTIVE=prod`)
-# Registration stays closed in the database until explicitly opened by an authorized administrator.
+# Configured for Vercel frontend (https://dropofhope.vercel.app) + Render HTTPS backend + Neon PostgreSQL.
+# Registration stays closed until explicitly configured and opened by an authorized administrator.
+# Email and Google Sheets remain disabled by default.
+server:
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        same-site: ${ADMIN_SESSION_COOKIE_SAME_SITE:none}
+        secure: ${ADMIN_SESSION_COOKIE_SECURE:true}
+
 app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://dropofhope.vercel.app}
+  ticket:
+    public-base-url: ${PUBLIC_FRONTEND_BASE_URL:https://dropofhope.vercel.app}
   registration:
     default-open-on-init: false
     sync-open-flag-on-startup: false
+  notification:
+    email-enabled: ${EMAIL_NOTIFICATIONS_ENABLED:false}
+    scheduler-enabled: ${EMAIL_SCHEDULER_ENABLED:true}
+  google-sheets:
+    enabled: ${GOOGLE_SHEETS_ENABLED:false}
 

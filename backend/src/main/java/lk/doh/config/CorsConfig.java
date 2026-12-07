@@ -18,12 +18,21 @@ public class CorsConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+        List<String> normalizedOrigins = corsProperties
+            .getAllowedOrigins()
+            .stream()
+            .filter(origin -> origin != null && !origin.isBlank())
+            .map(origin -> origin.trim().replaceAll("/+$", ""))
+            .distinct()
+            .toList();
+
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(corsProperties.getAllowedOrigins());
+        configuration.setAllowedOrigins(normalizedOrigins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(
             List.of("Authorization", "Content-Type", "Accept", "X-XSRF-TOKEN")
         );
+        configuration.setExposedHeaders(List.of("Content-Disposition", "Retry-After"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 

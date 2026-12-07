@@ -116,7 +116,7 @@ function MetricsRow({ label, metrics }: { label: string; metrics: ChannelJobMetr
 export function AdminSettingsPage() {
   const navigate = useNavigate();
   const { admin, signOut, markUnauthenticated, refreshSession } = useAdminAuth();
-  const { refreshEvent: refreshPublicEvent } = usePublicEvent();
+  const { event: publicEvent, refreshEvent: refreshPublicEvent } = usePublicEvent();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -961,6 +961,13 @@ export function AdminSettingsPage() {
                           Donors are automatically assigned the earliest open time slot in order of
                           registration; manual donor slot changes are handled in Donor Management.
                         </p>
+                        {publicEvent ? (
+                          <p className="mt-2 text-xs font-semibold text-[#171717]">
+                            Schedule: {overview.eventSettings.scheduleStatus} ·{' '}
+                            {publicEvent.activeSlotCount} active slot(s) (
+                            {publicEvent.remainingSlotCapacity} seat(s) open)
+                          </p>
+                        ) : null}
                       </div>
                     </div>
 

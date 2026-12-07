@@ -349,6 +349,44 @@ export function AdminDashboardPage() {
             </div>
           ) : null}
 
+          {/* Operational Readiness Prompt when schedule/slots/registration need setup */}
+          {overview && (!overview.registrationOpen || overview.activeTimeSlotCount === 0) ? (
+            <section
+              role="status"
+              className="flex flex-col justify-between gap-4 rounded-2xl border border-amber-300/70 bg-amber-50/90 p-5 text-amber-950 sm:flex-row sm:items-center"
+            >
+              <div className="space-y-1">
+                <p className="text-[11px] font-bold tracking-[0.16em] text-amber-800 uppercase">
+                  Campaign Setup Status
+                </p>
+                <p className="text-sm font-bold text-[#171717]">
+                  {overview.activeTimeSlotCount === 0
+                    ? 'Event date, venue, and time slots have not been activated yet.'
+                    : 'Time slots are configured, but public donor registration is currently closed.'}
+                </p>
+                <p className="text-xs text-amber-900">
+                  Use Time Slots to configure event date, time, venue, generate 30-minute windows,
+                  confirm schedule, and open donor registration.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2.5">
+                <Link
+                  to="/admin/slots"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#C8102E] px-4 text-xs font-bold text-white transition hover:bg-[#A50D26]"
+                >
+                  <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Configure Event &amp; Slots</span>
+                </Link>
+                <Link
+                  to="/admin/settings"
+                  className="inline-flex min-h-10 items-center rounded-full border border-amber-800/25 bg-white px-4 text-xs font-bold text-[#171717] transition hover:border-[#C8102E] hover:text-[#C8102E]"
+                >
+                  <span>Registration Settings</span>
+                </Link>
+              </div>
+            </section>
+          ) : null}
+
           {/* Statistics Cards */}
           <AdminStatsCards overview={overview} isLoading={overviewLoading} />
 

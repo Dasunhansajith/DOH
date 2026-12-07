@@ -14,6 +14,11 @@ import { AdminApiError } from '@/features/admin/adminApi';
 import { useAdminAuth } from '@/features/admin/AdminAuthContext';
 import { AdminSidebar } from '@/features/admin/AdminSidebar';
 import {
+  fetchAdminSettingsOverview,
+  updateRegistrationSettingsApi,
+} from '@/features/admin/settingsApi';
+import { usePublicEvent } from '@/features/public/PublicEventContext';
+import {
   ChangeTimeSlotModal,
   type ChangeSlotDonorTarget,
 } from '@/features/admin/ChangeTimeSlotModal';
@@ -51,6 +56,7 @@ import { cn } from '@/utils/cn';
 export function AdminTimeSlotsPage() {
   const navigate = useNavigate();
   const { admin, signOut, markUnauthenticated } = useAdminAuth();
+  const { refreshEvent: refreshPublicEvent } = usePublicEvent();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [overview, setOverview] = useState<AdminTimeSlotOverview | null>(null);
@@ -141,6 +147,7 @@ export function AdminTimeSlotsPage() {
       const updated = await saveSlotConfigDraft(payload);
       setOverview(updated);
       setFeedbackBanner('Campaign schedule configuration saved.');
+      void refreshPublicEvent();
     } catch (err) {
       handleApiError(err, 'Failed to save schedule configuration.');
     } finally {
@@ -156,6 +163,7 @@ export function AdminTimeSlotsPage() {
       const updated = await generateTimeSlots();
       setOverview(updated);
       setFeedbackBanner(`Time slots ready (${updated.slots.length} windows configured).`);
+      void refreshPublicEvent();
     } catch (err) {
       handleApiError(err, 'Failed to generate 30-minute time slots.');
     } finally {
@@ -163,18 +171,61 @@ export function AdminTimeSlotsPage() {
     }
   };
 
-  const handleConfirmSchedule = async () => {
+  const handleConfirmSchedule = async (openRegistrationToo = false) => {
     setBusyAction('confirm');
     setErrorMessage(null);
     setFeedbackBanner(null);
     try {
-      const updated = await confirmEventSchedule();
+      let updated = await confirmEventSchedule();
+      if (openRegistrationToo && !updated.registrationOpen) {
+        const settings = await fetchAdminSettingsOverview();
+        const regResult = await updateRegistrationSettingsApi({
+          registrationOpen: true,
+          registrationDeadline: settings.registrationSettings.registrationDeadline,
+          registrationAnnouncement: settings.registrationSettings.registrationAnnouncement,
+        });
+        updated = {
+          ...updated,
+          registrationOpen: regResult.registrationSettings.registrationOpen,
+        };
+      }
       setOverview(updated);
       setFeedbackBanner(
-        'Event schedule confirmed. New registrations will now auto-assign slots FCFS (no emails or SMS sent automatically).',
+        updated.registrationOpen
+          ? 'Event schedule confirmed and public donor registration is now OPEN with automatic FCFS slot assignment.'
+          : 'Event schedule confirmed. You can open public donor registration whenever ready.',
       );
+      void refreshPublicEvent();
     } catch (err) {
       handleApiError(err, 'Failed to confirm schedule.');
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleToggleRegistration = async (open: boolean) => {
+    setBusyAction('registration');
+    setErrorMessage(null);
+    setFeedbackBanner(null);
+    try {
+      const settings = await fetchAdminSettingsOverview();
+      const updatedSettings = await updateRegistrationSettingsApi({
+        registrationOpen: open,
+        registrationDeadline: settings.registrationSettings.registrationDeadline,
+        registrationAnnouncement: settings.registrationSettings.registrationAnnouncement,
+      });
+      const refreshed = await fetchTimeSlotOverview();
+      setOverview(refreshed);
+      setFeedbackBanner(
+        updatedSettings.registrationSettings.currentlyOpenEffective
+          ? 'Public donor registration is now OPEN.'
+          : open
+            ? 'Registration flag enabled, but the configured registration deadline has already passed.'
+            : 'Public donor registration is now CLOSED.',
+      );
+      void refreshPublicEvent();
+    } catch (err) {
+      handleApiError(err, 'Failed to update registration availability.');
     } finally {
       setBusyAction(null);
     }
@@ -191,6 +242,7 @@ export function AdminTimeSlotsPage() {
       setFeedbackBanner(
         `Updated "${updatedSlot.slotLabel}" capacity to ${updatedSlot.capacity} (${updatedSlot.availableSeats} seat(s) available for future registrations).`,
       );
+      void refreshPublicEvent();
     } catch (err) {
       handleApiError(err, 'Failed to update slot capacity.');
     } finally {
@@ -222,6 +274,7 @@ export function AdminTimeSlotsPage() {
       setAllocationPreview(null);
       await loadAll();
       setFeedbackBanner(res.message);
+      void refreshPublicEvent();
     } catch (err) {
       handleApiError(err, 'Batch allocation failed.');
     } finally {
@@ -513,6 +566,7 @@ export function AdminTimeSlotsPage() {
                 onSaveDraft={handleSaveDraft}
                 onGenerateSlots={handleGenerateSlots}
                 onConfirmSchedule={handleConfirmSchedule}
+                onToggleRegistration={handleToggleRegistration}
               />
 
               <TimeSlotGrid

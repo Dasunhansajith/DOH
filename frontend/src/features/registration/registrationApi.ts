@@ -121,9 +121,26 @@ export class RegistrationSubmissionError extends Error {
   }
 }
 
+function isLoopbackHost(hostname: string): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
 export function getApiBaseUrl(): string {
-  const configured = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081';
-  return String(configured).replace(/\/+$/, '');
+  const configured = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081')
+    .trim()
+    .replace(/\/+$/, '');
+  const parsed = new URL(
+    configured,
+    typeof window !== 'undefined' ? window.location.origin : 'https://localhost',
+  );
+  if (import.meta.env.PROD && parsed.protocol !== 'https:' && !isLoopbackHost(parsed.hostname)) {
+    throw new RegistrationSubmissionError(
+      0,
+      'INSECURE_TRANSPORT',
+      'Secure HTTPS connection is required for donor registration in production.',
+    );
+  }
+  return parsed.toString().replace(/\/+$/, '');
 }
 
 function resolveDateOfBirthIso(values: DonorRegistrationFormValues): string {

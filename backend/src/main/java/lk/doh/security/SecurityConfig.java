@@ -1,6 +1,7 @@
 package lk.doh.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Locale;
 import lk.doh.config.AdminProperties;
 import lk.doh.config.TicketProperties;
 import lk.doh.ticket.TicketVerificationRateLimitFilter;
@@ -78,13 +79,14 @@ public class SecurityConfig {
         HttpSecurity http,
         TicketVerificationRateLimitFilter ticketVerificationRateLimitFilter
     ) throws Exception {
+        String normalizedSameSite = normalizeSameSite(sessionCookieSameSite);
         CookieCsrfTokenRepository csrfTokenRepository =
             CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrfTokenRepository.setCookieCustomizer(cookie -> {
             cookie.path("/");
             cookie.httpOnly(false);
             cookie.secure(sessionCookieSecure);
-            cookie.sameSite(sessionCookieSameSite);
+            cookie.sameSite(normalizedSameSite);
         });
 
         CsrfTokenRequestAttributeHandler csrfRequestHandler =
@@ -154,5 +156,16 @@ public class SecurityConfig {
                         .authenticated()
             )
             .build();
+    }
+
+    private static String normalizeSameSite(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "Lax";
+        }
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "none" -> "None";
+            case "strict" -> "Strict";
+            default -> "Lax";
+        };
     }
 }

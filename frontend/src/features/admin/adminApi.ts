@@ -359,6 +359,14 @@ export async function loginAdmin(email: string, password: string): Promise<Admin
         body.message || 'Invalid email address or password.',
       );
     }
+    if (response.status === 403) {
+      throw new AdminApiError(
+        'FORBIDDEN',
+        403,
+        body.message ||
+          'Security verification (CSRF or session cookie) was blocked. Please ensure browser cookies are enabled for this site and try again.',
+      );
+    }
     throw new AdminApiError(
       'NETWORK',
       response.status,

@@ -21,7 +21,8 @@ interface SlotConfigPanelProps {
   busyAction: string | null;
   onSaveDraft: (payload: SaveSlotConfigDraftPayload) => Promise<void>;
   onGenerateSlots: () => Promise<void>;
-  onConfirmSchedule: () => Promise<void>;
+  onConfirmSchedule: (openRegistrationToo?: boolean) => Promise<void>;
+  onToggleRegistration: (open: boolean) => Promise<void>;
 }
 
 export function SlotConfigPanel({
@@ -30,6 +31,7 @@ export function SlotConfigPanel({
   onSaveDraft,
   onGenerateSlots,
   onConfirmSchedule,
+  onToggleRegistration,
 }: SlotConfigPanelProps) {
   const [eventDate, setEventDate] = useState(overview.eventDate || '');
   const [venue, setVenue] = useState(overview.venue || '');
@@ -40,6 +42,7 @@ export function SlotConfigPanel({
     String(overview.defaultSlotCapacity || 20),
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [openRegistrationOnConfirm, setOpenRegistrationOnConfirm] = useState(true);
   const [dateChangeImpact, setDateChangeImpact] = useState<EventDateChangeImpact | null>(null);
   const [pendingDatePayload, setPendingDatePayload] =
     useState<SaveSlotConfigDraftPayload | null>(null);
@@ -277,13 +280,42 @@ export function SlotConfigPanel({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-          <span className="text-xs font-semibold text-[#666666]">
-            Registration Status:{' '}
-            <strong className="text-[#171717]">
-              {overview.registrationOpen ? 'Open to Public' : 'Closed'}
-            </strong>
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#171717]/8 pt-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs font-semibold text-[#666666]">
+              Registration Status:{' '}
+              <strong
+                className={overview.registrationOpen ? 'text-emerald-700' : 'text-[#C8102E]'}
+              >
+                {overview.registrationOpen ? 'Open to Public' : 'Closed'}
+              </strong>
+            </span>
+
+            {overview.registrationOpen ? (
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => void onToggleRegistration(false)}
+                className="inline-flex min-h-9 items-center rounded-full border border-[#171717]/15 bg-[#FAF9F7] px-3.5 text-xs font-bold text-[#171717] transition hover:border-[#C8102E] hover:text-[#C8102E] disabled:opacity-50"
+              >
+                {busyAction === 'registration' ? 'Updating...' : 'Close Registration'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={busyAction !== null || !isConfirmed || !hasSlots}
+                title={
+                  !isConfirmed || !hasSlots
+                    ? 'Configure event details, generate slots, and confirm schedule first.'
+                    : 'Open public donor registration'
+                }
+                onClick={() => void onToggleRegistration(true)}
+                className="inline-flex min-h-9 items-center rounded-full bg-emerald-700 px-3.5 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busyAction === 'registration' ? 'Opening...' : 'Open Registration'}
+              </button>
+            )}
+          </div>
 
           <button
             type="submit"
@@ -412,6 +444,20 @@ export function SlotConfigPanel({
               <strong>PENDING_SLOT</strong> donors wait until you trigger batch assignment, and no
               emails or SMS messages are sent automatically.
             </p>
+            {!overview.registrationOpen ? (
+              <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs text-emerald-950">
+                <input
+                  type="checkbox"
+                  checked={openRegistrationOnConfirm}
+                  onChange={(e) => setOpenRegistrationOnConfirm(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-emerald-400 accent-emerald-700"
+                />
+                <span>
+                  <strong>Open public donor registration immediately</strong> after confirming this
+                  schedule and active slots.
+                </span>
+              </label>
+            ) : null}
             <div className="mt-5 flex justify-end gap-2.5">
               <button
                 type="button"
@@ -425,7 +471,7 @@ export function SlotConfigPanel({
                 disabled={busyAction !== null}
                 onClick={() => {
                   setConfirmOpen(false);
-                  void onConfirmSchedule();
+                  void onConfirmSchedule(!overview.registrationOpen && openRegistrationOnConfirm);
                 }}
                 className="min-h-10 rounded-xl bg-[#C8102E] px-4 text-xs font-bold text-white hover:bg-[#a60d26] disabled:opacity-50"
               >
